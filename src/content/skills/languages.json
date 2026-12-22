@@ -1,0 +1,81 @@
+[
+	{
+		"name" : "C++",
+		"id": "cpp",
+		"image" : "cplusplus.png",
+		"level" : 5,
+		"project" : "Open Graphics",
+		"comment" : "A modern renderer built from scratch using C++20 and OpenGL, with a focus on performance, ease of use and modular design."
+	},
+	{
+		"name" : "C#",
+		"id": "csharp",
+		"image" : "csharp.png",
+		"level" : 4,
+		"project" : "Empire Earth",
+		"comment" : "A small multi-threaded console application that simulates a military game. Beyond it, C# is the language of all my Unity scripting, as in Blood Arrows."
+	},
+	{
+		"name" : "Python",
+		"image" : "python.png",
+		"level" : 4,
+		"project" : "Mitsuba Module",
+		"comment" : "A module wrapper which uses Mitsuba 3 as a pathtracer for rendering the G-buffer of a scene from many viewpoints."
+	},
+	{
+		"name" : "HTML",
+		"image" : "html.png",
+		"level" : 2,
+		"project" : "Websites",
+		"comment" : "Plain, hand-written semantic markup, sped up with Emmet. Used in all my websites, including this one."
+	},
+	{
+		"name" : "CSS",
+		"image" : "css.png",
+		"level" : 2,
+		"project" : "Websites",
+		"comment" : "Plain CSS with no frameworks: custom fonts, colours, transitions and figure layouts. Used in all my websites, including this one."
+	},
+	{
+		"name" : "JavaScript",
+		"image" : "javascript.png",
+		"level" : 2,
+		"project" : "Websites",
+		"comment" : "Vanilla JavaScript with no libraries: loading a shared header and footer into each page, fade-in effects and a sticky header."
+	},
+	{
+		"name" : "Java",
+		"image" : "java.png",
+		"level" : 3,
+		"project" : "Memory_Leak",
+		"comment" : "An asteroid-dodging game for Android, written in Java with Android Studio during my degree."
+	},
+	{
+		"name" : "SQL",
+		"image" : "sql.png",
+		"level" : 2,
+		"project" : "Mock Brawlhalla",
+		"comment" : "A simple console application made with SQLite and Java which simulates Brawlhalla gameplay flow."
+	},
+	{
+		"name" : "Lua",
+		"image" : "lua.png",
+		"level" : 3,
+		"project" : "Luminx",
+		"comment" : "Build scripts for Premake5, the build system of several of my C++ projects."
+	},
+	{
+		"name" : "Rust",
+		"image" : "rust.png",
+		"level" : 3,
+		"project" : "Rusty Todo",
+		"comment" : "A desktop task list made with egui, which sorts tasks by a live priority score (urgency and time estimate), saves them as JSON and keeps a single instance through a named pipe."
+	},
+	{
+		"name" : "Bash",
+		"image" : "bash.png",
+		"level" : 4,
+		"project" : "Work and Master's Thesis",
+		"comment" : "Automation scripts at Bertrandt, at Adevex Soluciones and for my Master's Thesis, among other projects."
+	}
+]

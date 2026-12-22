@@ -1,0 +1,79 @@
+---
+import SectionsLayout from '@layouts/SectionsLayout.astro';
+import Section from '@components/Section.astro';
+import PixelArtGrid from '@components/PixelArtGrid.astro';
+import { getAssetImage } from '@scripts/images';
+import { profile } from '@scripts/profile';
+import { featuredPixelArt, pixelCharacters, pixelItems, pixelLogos, septembit } from '@scripts/art';
+
+// All the pixel art, by group: the sprites of the unfinished roguelike, Septembit and the logos.
+// The pieces and their descriptions are in src/scripts/art.ts; the Art page shows a sample of them.
+const description = `Pixel art by ${profile.name} (${profile.alias}): sprites for an unfinished roguelike, the Septembit challenge of September 2021 and logos redrawn in pixel art.`;
+
+// The duck is stored at 960 px, 30 px per pixel: 224 px keeps every pixel a square of 7 px
+const duck = getAssetImage(featuredPixelArt.file);
+---
+
+<SectionsLayout title="Pixel Art" description={description}>
+	<Section title="Pixel Art" level={1}>
+		<p>
+			Pixel art is one of the two areas where I am at my best as an artist, along with materials rendered in Blender.
+			Every sprite on this page is shown at a whole multiple of its size, so each of its pixels stays a sharp square,
+			and the sprites of a group share the same scale.
+		</p>
+		<img class="featured-pixel-art" src={duck.src} width="224" height="224" alt={featuredPixelArt.alt} decoding="async" />
+		<p class="back-link"><a href="/art/">&larr; Art</a></p>
+	</Section>
+	<Section title="Game Sprites" id="game-sprites">
+		<p>Enemies, items and interface icons for a roguelike I started developing but never finished.</p>
+		<h3>Creatures and Props</h3>
+		<PixelArtGrid items={pixelCharacters} scale={2} />
+		<h3>Items and Icons</h3>
+		<PixelArtGrid items={pixelItems} scale={4} columns={7} />
+	</Section>
+	<Section title="Septembit" id="septembit">
+		<p>
+			Septembit was a daily pixel art challenge for September 2021, started by Saultoons. I drew one sprite of 20 × 20 pixels a day
+			until day 25, when I realised I had misread the rules: the challenge allowed only the three colours of one specific palette,
+			while I had been choosing three colours of my own each day. I stopped there, but I still like how these 25 sprites turned out.
+		</p>
+		<PixelArtGrid items={septembit} scale={3} columns={5} />
+	</Section>
+	<Section title="Logos" id="logos">
+		<p>The logos of Unity, itch.io, Patreon and PayPal, redrawn in pixel art.</p>
+		<PixelArtGrid items={pixelLogos} scale={2} />
+	</Section>
+</SectionsLayout>
+
+<style>
+	.featured-pixel-art {
+		display: block;
+		margin: 1rem auto 0;
+		image-rendering: pixelated;
+	}
+
+	h3 {
+		margin: 1.25rem 0 0;
+	}
+
+	.back-link {
+		margin-top: 1rem;
+	}
+
+	/* Septembit: tighter tiles, so the story and the 5 × 5 grid fit on one screen */
+	:global(#septembit .pixel-art-grid) {
+		gap: 6px;
+	}
+
+	:global(#septembit .pixel-art-grid li) {
+		padding: 0.25rem;
+	}
+
+	/* Phones: 6 px per pixel */
+	@media (max-width: 600px) {
+		.featured-pixel-art {
+			width: 192px;
+			height: 192px;
+		}
+	}
+</style>

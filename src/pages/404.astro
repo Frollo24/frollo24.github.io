@@ -1,0 +1,16 @@
+---
+import SectionsLayout from '@layouts/SectionsLayout.astro';
+import Section from '@components/Section.astro';
+---
+
+<SectionsLayout title="404: You wandered off the web" removeName={true} noindex>
+	<Section title="Whoops! Wrong page!" level={1}>
+		<p>
+			It seems like you've stumbled upon a page that doesn't exist. Don't worry, it happens to the best of us!
+		</p>
+		<p>
+			Time to turn back: go to the <a href="/">home page</a>, browse my <a href="/projects/">projects</a>
+			or <a href="/contact/">get in touch</a>.
+		</p>
+	</Section>
+</SectionsLayout>

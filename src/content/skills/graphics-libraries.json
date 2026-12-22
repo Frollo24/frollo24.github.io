@@ -1,0 +1,67 @@
+[
+	{
+		"name" : "ImGui",
+		"aliases" : ["Dear ImGui"],
+		"image" : "imgui.png",
+		"level" : 5,
+		"project" : "OpenEngine (Bachelor's Thesis)",
+		"comment" : "The editor of OpenEngine, my Bachelor's Thesis engine and the origin of Open Graphics, with scene, inspector, material and render settings panels."
+	},
+	{
+		"name" : "ImPlot",
+		"image" : "implot.png",
+		"level" : 3,
+		"project" : "Work at Adevex Soluciones",
+		"comment" : "Real-time plots in the UI of an electronic-surveillance application, alongside ImGui."
+	},
+	{
+		"name" : "GLFW",
+		"aliases" : ["GLFW3"],
+		"image" : "glfw.png",
+		"level" : 4,
+		"project" : "Luminx",
+		"comment" : "Windowing and input in my OpenGL and Vulkan applications."
+	},
+	{
+		"name" : "SDL",
+		"aliases" : ["SDL2", "SDL3"],
+		"image" : "sdl.png",
+		"level" : 2,
+		"noProject" : "Pygame is built on it",
+		"comment" : "Pygame, which I have used to make and teach games, is built on top of SDL, so its concepts carry over directly."
+	},
+	{
+		"name" : "Assimp",
+		"aliases" : ["Open Asset Import Library"],
+		"image" : "assimp.png",
+		"level" : 3,
+		"project" : "Open Graphics",
+		"comment" : "Model loading in Open Graphics, which triangulates the meshes and generates smooth normals and tangents on import."
+	},
+	{
+		"name" : "The Forge",
+		"id" : "the-forge",
+		"aliases" : ["Forge", "The Forge Interactive"],
+		"image" : "the-forge.png",
+		"level" : 2,
+		"project" : "PBR Upgrade in The Forge",
+		"comment" : "The cross-platform rendering framework of The Forge Interactive: for a technical interview, I added cloth, refractive gems and HDR bloom to its PBR demo, with the shaders in FSL."
+	},
+	{
+		"name" : "RenderDoc",
+		"image" : "renderdoc.png",
+		"aliases" : ["Render Doc"],
+		"level" : 4,
+		"project" : "Debugging my renderers",
+		"comment" : "Frame debugger I use to inspect the draw calls, resources and pipeline state of my renderers."
+	},
+	{
+		"name" : "Nsight Graphics",
+		"id" : "nsight-graphics",
+		"image" : "nsight-graphics.png",
+		"aliases" : ["Nsight"],
+		"level" : 2,
+		"project" : "Debugging my renderers",
+		"comment" : "NVIDIA's graphics debugger and GPU profiler, for frame debugging and performance analysis of my renderers."
+	}
+]

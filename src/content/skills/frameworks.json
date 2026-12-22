@@ -1,0 +1,41 @@
+[
+	{
+		"name" : ".NET Core",
+		"id": "dotnet",
+		"aliases" : [".NET"],
+		"image" : "dotnet.png",
+		"level" : 3,
+		"project" : "Server API for Unity game",
+		"comment" : "A small Unity game that connects to a REST API I built with .NET Core in C#."
+	},
+	{
+		"name" : "Astro",
+		"image" : "astro.png",
+		"level" : 2,
+		"project" : "This portfolio",
+		"comment" : "A static site generated from content collections: the projects, skills and experience are Markdown and JSON files."
+	},
+	{
+		"name" : "Qt",
+		"aliases" : ["Qt5", "Qt6"],
+		"image" : "qt.png",
+		"level" : 2,
+		"project" : "Work at Bertrandt Group",
+		"comment" : "Changes to the Qt GUI applications of the avionics simulation software."
+	},
+	{
+		"name" : "spdlog",
+		"image" : "spdlog.png",
+		"level" : 4,
+		"project" : "Luminx and Magma Engine",
+		"comment" : "The logging of Luminx and Magma Engine: a core logger for the engine and a client logger for the app, with coloured console output and a macro for each level. At Adevex Soluciones, I moved the logging of an application to background tasks."
+	},
+	{
+		"name" : "Boost",
+		"aliases" : ["Boost C++ Libraries"],
+		"image" : "boost.png",
+		"level" : 2,
+		"noProject" : "Asio and many std features come from it",
+		"comment" : "I know several of its libraries, and much of the modern C++ I use every day started in Boost before reaching the standard: smart pointers such as std::shared_ptr, std::optional, std::variant, std::any, std::filesystem and std::regex."
+	}
+]

@@ -1,0 +1,18 @@
+---
+import { sortProjectsByPriority } from '@scripts/utils';
+import { profile } from '@scripts/profile';
+import { pageUrl, projectListSchema } from '@scripts/structured-data';
+
+import Layout from '@layouts/Layout.astro';
+import ProjectCardGrid from '@components/ProjectCardGrid.astro';
+
+const sortedProjectsVideogames = await sortProjectsByPriority('projectsVideogames');
+const title = "Videogames Projects";
+const description = `Videogames by ${profile.name}, most of them made in teams: roguelikes, an online co-op action game and small early games in Unity and Unreal.`;
+
+const structuredData = [projectListSchema(Astro.site ?? Astro.url, pageUrl(Astro), title, sortedProjectsVideogames)];
+---
+
+<Layout title={title} description={description} structuredData={structuredData}>
+	<ProjectCardGrid projects={sortedProjectsVideogames} title={title} />
+</Layout>

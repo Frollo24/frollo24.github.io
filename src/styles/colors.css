@@ -1,0 +1,191 @@
+:root{
+	--bg-color-selection: darkred;
+	--color-selection: white;
+	/* Contrast targets (WCAG AA): 4.5:1 for normal text, 3:1 for large text */
+	--color-navlinks: white; /* 8.9:1 and 4.7:1 on the two ends of the red gradient */
+	--color-navlinks-hover: rgb(196, 0, 0); /* 6.3:1 on the white hover background */
+	--color-navlinks-active: rgba(199, 16, 16, 1);
+	--bg-color-navlinks-hover: white;
+	--bg-color-navlinks-active: rgba(238, 238, 238, 1);
+	--color-active: #7a0000;
+	--color-visited: darkred; /* 6.2:1 on the grey panels */
+	--color-footer: white;
+	--color-links: #a30000; /* 5.1:1 on the grey panels, 8:1 on white cards */
+	--color-links-hover: #7a0000; /* 7.2:1 on the grey panels */
+
+	--color-start-red-gradient: rgba(153,0,16,1);
+	--color-end-red-gradient: rgba(232,16,0,1);
+	--color-start-main-gradient: rgba(204,204,204,0.5);
+	--color-end-main-gradient: rgba(255,255,255,0.5);
+	--color-scrollbar-thumb: rgb(204, 16, 0); /* The red of the header and footer */
+	--color-scrollbar-thumb-hover: rgb(153, 0, 16);
+	--color-scrollbar-track: hsl(0, 20%, 90%);
+}
+
+::selection{
+	color: var(--color-selection);
+	background-color: var(--bg-color-selection);
+}
+
+body {
+	color: #333;
+	background-color: rgb(204, 204, 204);
+}
+
+/*
+ * Red scrollbars, so a visible one matches the header and footer. scrollbar-color is inherited, so this colours
+ * every scrollbar of the site: the page's, the project carousels', the code blocks'...
+ */
+:root {
+	scrollbar-color: var(--color-scrollbar-thumb) var(--color-scrollbar-track);
+}
+
+/* Browsers without scrollbar-color (older Safari) use these pseudo-elements instead */
+@supports not (scrollbar-color: auto) {
+	::-webkit-scrollbar {
+		width: 12px;
+		height: 12px;
+	}
+
+	::-webkit-scrollbar-track {
+		background: var(--color-scrollbar-track);
+	}
+
+	::-webkit-scrollbar-thumb {
+		border: 3px solid var(--color-scrollbar-track);
+		border-radius: 6px;
+		background: var(--color-scrollbar-thumb);
+	}
+
+	::-webkit-scrollbar-thumb:hover {
+		background: var(--color-scrollbar-thumb-hover);
+	}
+}
+
+/* Site header and footer only, so <header>/<footer> inside pages and cards stay unstyled */
+.main-container > header, .main-container > footer {
+	background: rgb(232, 16, 0);
+	background: -webkit-linear-gradient(left, var(--color-start-red-gradient) 0%, var(--color-end-red-gradient) 100%);
+	background: -o-linear-gradient(left, var(--color-start-red-gradient) 0%, var(--color-end-red-gradient) 100%);
+	background: linear-gradient(to right, var(--color-start-red-gradient) 0%, var(--color-end-red-gradient) 100%);
+}
+
+main {
+	background: rgb(204, 204, 204);
+	background: -webkit-linear-gradient(left, var(--color-start-main-gradient) 0%, var(--color-end-main-gradient) 100%);
+	background: -o-linear-gradient(left, var(--color-start-main-gradient) 0%, var(--color-end-main-gradient) 100%);
+	background: linear-gradient(to top right, var(--color-start-main-gradient) 0%, var(--color-end-main-gradient) 100%);
+}
+
+.main-container > footer {
+	color: var(--color-footer);
+}
+
+nav ul li {
+	transition: 0.1s ease-in-out;
+}
+
+nav ul li:hover {
+	background-color: var(--bg-color-navlinks-hover);
+}
+
+/* Order matters: link, visited, hover, active, so hover still works on visited links */
+a {
+	color: var(--color-links);
+	text-decoration: none;
+	transition: 0.1s ease-in-out;
+}
+
+a:visited {
+	color: var(--color-visited);
+}
+
+a:hover {
+	color: var(--color-links-hover);
+}
+
+a:active {
+	color: var(--color-active);
+}
+
+/* Links inside running text are underlined: colour alone does not set them apart from the text around them */
+/*
+main :is(p, li) a[href] {
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.15em;
+}
+
+main :is(p, li) a[href]:hover {
+	text-decoration-thickness: 2px;
+}
+*/
+
+/* Site navigation and footer: white on the red gradient, same colour once visited */
+nav li > a, nav li > a:visited, .nav-brand, .nav-brand:visited, #author > a, #author > a:visited {
+	color: var(--color-navlinks);
+}
+
+nav li > a:hover {
+	color: var(--color-navlinks-hover);
+}
+
+nav li > a:active {
+	color: var(--color-navlinks-active);
+	background-color: var(--bg-color-navlinks-active);
+	transition: 0.1s ease-in-out;
+}
+
+.nav-brand:hover, #author > a:hover {
+	color: white;
+}
+
+/* Only the name is underlined, not the initial in the circle */
+.nav-brand:hover .brand-name, #author > a:hover {
+	text-decoration: underline;
+}
+
+#author > a:active {
+	color: rgba(238, 238, 238, 1);
+}
+
+/* Footer links: white on the red gradient, like the copyright */
+.footer-links a, .footer-links a:visited {
+	color: var(--color-navlinks);
+}
+
+.footer-links a:hover, .footer-links a:active {
+	color: white;
+	text-decoration: underline;
+}
+
+.footer-links a:focus-visible {
+	outline: 3px solid white;
+	outline-offset: 2px;
+}
+
+/* Current page: a white bar under the link (beside it in the mobile menu) */
+nav li > a[aria-current="page"] {
+	box-shadow: inset 0 -5px 0 white;
+}
+
+nav a:focus-visible, #author > a:focus-visible {
+	outline: 3px solid white;
+	outline-offset: -6px;
+}
+
+.nav-toggle:focus-visible {
+	outline: 3px solid white;
+	outline-offset: 3px;
+}
+
+nav li > a::selection, #author > a::selection {
+	color: var(--color-selection);
+	background-color: var(--bg-color-selection);
+}
+
+.broken-link {
+	color: var(--color-selection);
+	background-color: var(--bg-color-selection);
+	font-weight: bold;
+}

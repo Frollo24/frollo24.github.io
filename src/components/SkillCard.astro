@@ -1,0 +1,161 @@
+---
+import { Image } from 'astro:assets';
+import SkillBar from '@components/SkillBar.astro';
+import { initialsOf, skillSlug, type Skill } from '@scripts/utils';
+import { getAssetImage } from '@scripts/images';
+
+interface Props {
+	skill: Skill;
+	// false on the skill's own page: the card is shown as information, not as a link to that same page
+	linked?: boolean;
+	// 3 under a category heading (Skills, default), 2 right below the page's h1 (an empty skill page)
+	headingLevel?: 2 | 3;
+}
+
+const { skill, linked = true, headingLevel = 3 } = Astro.props;
+const Heading = headingLevel === 2 ? 'h2' : 'h3';
+const Wrapper = linked ? 'a' : 'div';
+const { name, image, level, project, noProject, comment } = skill;
+
+const levels = ['Beginner', 'Intermediate', 'Proficient', 'Advanced', 'Expert'];
+---
+
+<Wrapper href={linked ? `/projects/skill/${skillSlug(skill)}/` : undefined}>
+	<div class:list={['skill-card', { static: !linked }]}>
+		<div class="skill-id">
+			{/* The name is in the heading right below, so the logo is decorative */}
+			{image
+				? <Image alt="" src={getAssetImage(`techs/${image}`)} width={128} densities={[1, 2]} />
+				: <span class="skill-logo-fallback" aria-hidden="true">{initialsOf(name)}</span>}
+			<Heading>
+				{name}
+			</Heading>
+			<SkillBar level={level} />
+			<p class="level">Level: {levels[level - 1]}</p>
+		</div>
+		<div class="skill-data">
+			<div class="project">
+				<p><b>Project:</b> {project ?? (noProject
+					? <i class="no-project-yet">None yet ({noProject})</i>
+					: <i style="color: red;">No project assigned</i>)}</p>
+			</div>
+			{comment && (
+				<div class="project">
+					<p><b>Comment:</b> {comment}</p>
+				</div>
+			)}
+		</div>
+	</div>
+</Wrapper>
+
+<style>
+	.skill-card {
+		border: 1px solid hsla(0, 0%, 85%, 0.5);
+		background-color: hsla(0, 0%, 100%, 0.5);
+		backdrop-filter: blur(5px);
+		padding: 1.5rem;
+		border-radius: 8px;
+		display: flex;
+		gap: 1rem;
+		justify-content: flex-start;
+		align-items: center;
+		height: 100%;
+	}
+
+	@media (max-width: 600px) {
+		.skill-card {
+			flex-direction: column;
+			gap: 0.25rem;
+			padding: min(1.5rem, 5vw) min(1.5rem, 1vw);
+		}
+	}
+
+	/* Only cards that are links react to the pointer */
+	.skill-card:not(.static):hover {
+		border: 1px solid hsla(0, 0%, 65%, 1);
+		background-color: hsla(0, 0%, 80%, 1);
+		box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1),
+			0px 6px 12px -6px rgba(255, 255, 255, 1) inset;
+		transform: translateY(-2px);
+		transition: all 0.3s ease;
+		filter: brightness(1.15);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.skill-card:not(.static):hover {
+			transform: none;
+			transition: none;
+		}
+	}
+
+	.skill-card img {
+		border-radius: 8px;
+		width: min(128px, 30vw);
+		/* Keeps the proportions when the logo shrinks on phones (the image has width and height attributes) */
+		height: auto;
+	}
+
+	/* No logo yet: the initial on the site's red gradient, the same size as a logo */
+	.skill-logo-fallback {
+		display: inline-grid;
+		place-items: center;
+		width: min(128px, 30vw);
+		aspect-ratio: 1;
+		color: white;
+		background: linear-gradient(135deg, var(--color-start-red-gradient), var(--color-end-red-gradient));
+		border-radius: 8px;
+		font-size: min(3.25rem, 11vw);
+		font-weight: 800;
+		letter-spacing: 0.02em;
+		box-shadow: inset 0 0 0 4px hsla(0, 0%, 100%, 0.25);
+	}
+
+	.skill-card :is(h2, h3) {
+		color: #333;
+		margin-top: 0;
+		margin-bottom: 0.75rem;
+		font-size: min(1.5rem, 6vw);
+		overflow: auto;
+	}
+
+	.skill-id {
+		min-width: calc(100% / 3);
+		filter: initial;
+	}
+
+	@media (max-width: 600px) {
+		.skill-id {
+			min-width: calc(100% / 1.5);
+		}
+	}
+
+	/* No project yet, with a reason: set apart from the rest, but softer than the red "No project assigned" */
+	.no-project-yet {
+		color: hsl(35, 55%, 32%);
+	}
+
+	.skill-data {
+		display: grid;
+		height: 100%;
+		grid-template-rows: auto 1fr;
+		gap: 0.5rem;
+	}
+
+	.skill-data p {
+		color: #333;
+		text-align: justify;
+	}
+
+	.level {
+		color: #666;
+		font-size: 0.9rem;
+		margin: 0.25rem 0;
+	}
+
+	.project {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		margin: 1rem 0;
+	}
+</style>

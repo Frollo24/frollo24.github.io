@@ -1,0 +1,16 @@
+---
+import type { ComponentProps } from 'astro/types';
+import Layout from '@layouts/Layout.astro';
+import "@styles/sections.css";
+
+// Same options as Layout (title, noindex, ogType...), passed through unchanged
+type Props = ComponentProps<typeof Layout>;
+---
+
+<Layout {...Astro.props}>
+	<main id="main-content" tabindex="-1">
+		<div class="main-wrapper">
+			<slot />
+		</div>
+	</main>
+</Layout>

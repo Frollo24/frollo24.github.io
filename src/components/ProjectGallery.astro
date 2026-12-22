@@ -1,0 +1,33 @@
+---
+import { getCollection } from 'astro:content';
+import Gallery from '@components/Gallery.astro';
+
+// A Gallery of project images, each linked to its project, with the project's title as its caption. Each section that
+// uses it passes its own images, so changing one gallery leaves the others as they are. The captions and links come
+// from the projects themselves, so renaming a project updates them; an unknown slug fails the build.
+export interface GalleryItem {
+	// The project's slug: the link goes to /projects/<slug>/
+	slug: string;
+	// Path inside src/assets/images, as in the projects (e.g. "screenshots/computer-graphics/luminx/fog-rendering.png")
+	image: string;
+	// What the image shows, for screen readers
+	alt: string;
+}
+
+interface Props {
+	items: GalleryItem[];
+}
+
+const { items } = Astro.props;
+
+const projects = await getCollection('projects');
+const gallery = items.map((item) => {
+	const project = projects.find((entry: any) => entry.data.slug === item.slug);
+	if (!project) {
+		throw new Error(`ProjectGallery: no project with slug "${item.slug}"`);
+	}
+	return { image: item.image, alt: item.alt, title: project.data.title, href: `/projects/${item.slug}/` };
+});
+---
+
+<Gallery items={gallery} />

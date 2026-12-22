@@ -1,0 +1,226 @@
+---
+// Self-hosted Roboto (variable weight), the fallback font in global.css. No request to Google Fonts
+import "@fontsource-variable/roboto/wght.css";
+import "@styles/global.css";
+import "@styles/layout.css";
+import "@styles/sticky.css";
+import "@styles/colors.css";
+import type { ImageMetadata } from 'astro';
+import { getImage, Image, Picture } from 'astro:assets';
+import { getAssetImage } from '@scripts/images';
+import { profile } from '@scripts/profile';
+import { cv } from '@scripts/cv';
+import SkipLink from '@components/SkipLink.astro';
+import ExternalLink from '@components/ExternalLink.astro';
+import { pageUrl, toJsonLd } from '@scripts/structured-data';
+
+interface Props {
+	// Becomes "<title> · <name>" (profile.titleName), in the tab and in link previews
+	title: string;
+	// Use the title as it is, without the name (the Home and the 404 page write their own)
+	removeName?: boolean;
+	// What the page is about, for search results and link previews (one or two sentences, up to ~160 characters)
+	description?: string;
+	// Picture for link previews; without one, the site's background. Project pages use their thumbnail
+	image?: ImageMetadata;
+	// Keeps the page out of search results (pages still under development, the 404 page)
+	noindex?: boolean;
+	// What the page is, for link previews: 'article' for project pages, 'profile' for pages about the author
+	ogType?: 'website' | 'article' | 'profile';
+	// JSON-LD nodes describing the page, built with the functions in src/scripts/structured-data.ts
+	structuredData?: Record<string, unknown>[];
+	// Pages about the author: a <link rel="alternate"> in the head to the CV for machines (src/scripts/cv.ts),
+	// which crawlers and AI assistants read and people never see
+	cvLink?: boolean;
+}
+
+const { title, removeName, image, noindex, ogType = 'website', structuredData = [], cvLink = false } = Astro.props;
+const pageTitle = removeName ? title : `${title} · ${profile.titleName}`;
+
+// "Skip to content" link for keyboard users (A9). Set to false to remove it from every page.
+const showSkipLink = true;
+const description = Astro.props.description ?? "Passionate about the dynamic intersection of computer graphics and videogame development.";
+// Fixed background of every page, also used as the link-preview picture
+const backgroundImage = getAssetImage('meta/unity-grass-metaimage.png');
+
+// Social networks and search engines need absolute URLs. Astro.site is SITE_URL from .env.development
+// or .env.production (see astro.config.mjs), so the same code gives localhost links in development
+// and links to the published domain in the build.
+const site = Astro.site ?? Astro.url;
+const canonicalUrl = pageUrl(Astro);
+// Link previews get a JPEG copy at most 1200px wide: the originals are PNGs of up to 2.5 MB, too much for some apps.
+// JPEG has no transparency, so transparent areas (the edges of the Cellular Invaders thumbnail) turn white, not black
+const previewImage = image ?? backgroundImage;
+const metaImage = await getImage({
+	src: previewImage,
+	width: Math.min(previewImage.width, 1200),
+	format: 'jpg',
+	background: 'white',
+});
+const metaImageUrl = new URL(metaImage.src, site).href;
+
+// Round picture beside the name in the header: the author's photo, the same one as on About.
+// Set it to undefined to show the initial of brandName instead.
+const brandName = 'Frollo24';
+const brandAvatar: ImageMetadata | undefined = getAssetImage('about/me.png');
+
+const navLinks = [
+	{ href: '/', label: 'Home' },
+	{ href: '/background/', label: 'Background' },
+	{ href: '/projects/', label: 'Projects' },
+	{ href: '/skills/', label: 'Skills' },
+	{ href: '/art/', label: 'Art' },
+	{ href: '/about/', label: 'About' },
+	{ href: '/contact/', label: 'Contact' },
+];
+// A section stays marked on its subpages too: /projects/magma marks "Projects"
+const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
+const isCurrent = (link: string) => {
+	const href = link.replace(/\/$/, '') || '/';
+	return href === '/' ? currentPath === '/' : currentPath === href || currentPath.startsWith(`${href}/`);
+};
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<meta name="theme-color" content="#C71010">
+		<meta name="generator" content={Astro.generator} />
+		<meta name="description" content={description} />
+		{noindex && <meta name="robots" content="noindex" />}
+		{/* The one address search engines and link previews should use for this page (a noindex page has none) */}
+		{!noindex && <link rel="canonical" href={canonicalUrl} />}
+		<link rel="sitemap" href="/sitemap-index.xml" />
+		<meta property="og:type" content={ogType} />
+		{!noindex && <meta property="og:url" content={canonicalUrl} />}
+		<meta property="og:site_name" content={profile.siteName} />
+		<meta property="og:title" content={pageTitle} />
+		<meta property="og:description" content={description} />
+		<meta property="og:image" content={metaImageUrl}>
+		<meta property="og:image:width" content={String(metaImage.attributes.width)} />
+		<meta property="og:image:height" content={String(metaImage.attributes.height)} />
+		{ogType === 'profile' && (
+			<>
+				<meta property="profile:first_name" content="Adrian" />
+				<meta property="profile:last_name" content="Salgado Jimeno" />
+				<meta property="profile:username" content={profile.alias} />
+			</>
+		)}
+		<meta name="twitter:card" content="summary_large_image">
+		<meta name="twitter:title" content={pageTitle} />
+		<meta name="twitter:description" content={description} />
+		<meta name="twitter:image" content={metaImageUrl}>
+		{structuredData.length > 0 && <script type="application/ld+json" set:html={toJsonLd(structuredData)} />}
+		{cvLink && cv.forMachines && <link rel="alternate" type="application/pdf" href={cv.forMachines} title={`CV of ${profile.name} (PDF)`} />}
+		<title>{pageTitle}</title>
+		<link rel="icon" href="/favicon.ico" />
+		<!-- Lets CSS collapse the mobile menu only when the script that opens it can run -->
+		<script is:inline>document.documentElement.classList.add('js');</script>
+		<slot name="head" />
+	</head>
+	<body>
+		{showSkipLink && <SkipLink />}
+		<div class="background">
+			{/* object-fit: cover fills the screen, so the image is as wide as the screen or twice its height (it is 2:1) */}
+			<Picture
+				src={backgroundImage}
+				alt=""
+				formats={['avif', 'webp']}
+				fallbackFormat="jpg"
+				widths={[768, 1280, 1920]}
+				sizes="max(100vw, 200vh)"
+				loading="eager"
+				fetchpriority="high"
+			/>
+		</div>
+		<div class="main-container">
+			<header class="sticky">
+				<nav class="site-nav" aria-label="Main">
+					<a class="nav-brand" href="/">
+						<span class="brand-mark" aria-hidden="true">
+							{brandAvatar ? <Image src={brandAvatar} alt="" width={52} densities={[1, 2]} /> : brandName.charAt(0)}
+						</span>
+						{/* One line when there is room; the nick goes below the name when space is tight (global.css) */}
+						<span class="brand-name"><span class="brand-full-name">{profile.name}</span><span class="brand-separator"> · </span><span class="brand-nick">{brandName}</span></span>
+					</a>
+					<button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav-list">
+						<svg class="nav-toggle-icon icon-open" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+							<path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" fill="none" />
+						</svg>
+						<svg class="nav-toggle-icon icon-close" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+							<path d="M5 5l14 14M19 5 5 19" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" fill="none" />
+						</svg>
+						<span class="nav-toggle-label">Menu</span>
+					</button>
+					<ul id="site-nav-list" class="nav-list">
+						{navLinks.map(({ href, label }) => (
+							<li><a href={href} aria-current={isCurrent(href) ? 'page' : undefined}>{label}</a></li>
+						))}
+					</ul>
+				</nav>
+			</header>
+			<slot />
+			<footer>
+				<div class="footer-content">
+					<div id="author">
+						<a href="/about/">
+							<!-- <p>&copy; {new Date().getFullYear()} Frollo24. All rights reserved.</p> -->
+							<p>&copy; {new Date().getFullYear()} Frollo24.</p>
+						</a>
+					</div>
+					<!-- No email here: it is on the Contact page only, so it is not repeated on every page for scrapers -->
+					<ul class="footer-links">
+						{/* rel="me": these profiles are the author's own */}
+						<li><ExternalLink href={profile.links.github} rel="me noopener noreferrer">GitHub</ExternalLink></li>
+						<li><ExternalLink href={profile.links.linkedin} rel="me noopener noreferrer">LinkedIn</ExternalLink></li>
+						{/* Only when the CV's address is set at build time (src/scripts/cv.ts explains how) */}
+						{cv.forPeople && <li><ExternalLink href={cv.forPeople}>CV</ExternalLink></li>}
+						<li><a href="/contact/">Contact</a></li>
+					</ul>
+				</div>
+			</footer>
+		</div>
+		{/* Inside <body>: Astro 7 renders a script where it is written, so one written after </html> would end up outside the page */}
+		<script>
+			// Mobile menu: the button opens and closes the link list (the CSS shows it from aria-expanded)
+			const nav = document.querySelector<HTMLElement>('.site-nav');
+			const toggle = nav?.querySelector<HTMLButtonElement>('.nav-toggle');
+
+			if (nav && toggle) {
+				const isOpen = () => toggle.getAttribute('aria-expanded') === 'true';
+				const setOpen = (open: boolean) => toggle.setAttribute('aria-expanded', String(open));
+
+				toggle.addEventListener('click', () => setOpen(!isOpen()));
+
+				// Escape closes it and returns focus to the button
+				document.addEventListener('keydown', (event) => {
+					if (event.key === 'Escape' && isOpen()) {
+						setOpen(false);
+						toggle.focus();
+					}
+				});
+
+				// Clicking or tabbing out of the menu closes it
+				document.addEventListener('click', (event) => {
+					if (isOpen() && !nav.contains(event.target as Node)) setOpen(false);
+				});
+				nav.addEventListener('focusout', (event) => {
+					if (isOpen() && event.relatedTarget && !nav.contains(event.relatedTarget as Node)) setOpen(false);
+				});
+
+				// Back on a wide screen the list is always visible, so drop the open state
+				window.matchMedia('(min-width: 851px)').addEventListener('change', (event) => {
+					if (event.matches) setOpen(false);
+				});
+			}
+		</script>
+	</body>
+</html>
+
+<style is:global>
+	:root {
+		--accent-color: #0066cc;
+	}
+</style>

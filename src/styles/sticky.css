@@ -1,0 +1,156 @@
+:root {
+	--desktop-header-height: 5rem;
+	--mobile-header-height: 3.5rem;
+}
+
+.main-container > header {
+	position: sticky;
+	top: 0;
+	z-index: 1000;
+	width: 100%;
+}
+
+header.sticky {
+	box-shadow: 0 4px 6px rgba(0, 0, 0, 0.25);
+	transition: box-shadow 0.3s ease-in-out;
+}
+
+/* Small screens: the full-size menu does not fit */
+@media (max-width: 850px) {
+	/* Without JavaScript every link stays visible: the brand on top, the links below in a compact row that wraps */
+	.site-nav {
+		flex-direction: column;
+		gap: 0;
+		height: auto;
+		padding: 0.6rem 0.5rem 0;
+	}
+
+	.nav-list {
+		flex-wrap: wrap;
+		justify-content: center;
+		align-self: auto;
+	}
+
+	nav ul li {
+		font-size: 1.1rem;
+	}
+
+	.site-nav li > a {
+		padding: 0.85rem 0.9rem;
+	}
+
+	.nav-brand {
+		gap: 0.6rem;
+		font-size: 1.3rem;
+	}
+
+	.brand-mark {
+		width: 2.25rem;
+		height: 2.25rem;
+		font-size: 1.15rem;
+		box-shadow: 0 0 0 2px hsla(0, 0%, 100%, 0.35);
+	}
+
+	.nav-brand:focus-visible {
+		outline-offset: 3px;
+	}
+
+	/* With JavaScript: a bar with the brand and a button that opens the links as a dropdown */
+	.js .site-nav {
+		flex-direction: row;
+		position: relative;
+		height: var(--mobile-header-height);
+		padding: 0 0.75rem 0 1rem;
+	}
+
+	.js .nav-toggle {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		min-height: 44px;
+		padding: 0.4rem 0.85rem;
+		color: white;
+		background: transparent;
+		border: 2px solid hsla(0, 0%, 100%, 0.75);
+		border-radius: 6px;
+		font: inherit;
+		font-size: 1rem;
+		font-weight: 600;
+		cursor: pointer;
+		transition: background-color 0.15s ease-in-out;
+	}
+
+	.js .nav-toggle:hover {
+		background-color: hsla(0, 0%, 100%, 0.15);
+	}
+
+	.nav-toggle .icon-close,
+	.nav-toggle[aria-expanded="true"] .icon-open {
+		display: none;
+	}
+
+	.nav-toggle[aria-expanded="true"] .icon-close {
+		display: block;
+	}
+
+	.js .nav-list {
+		display: none;
+		flex-direction: column;
+		position: absolute;
+		top: 100%;
+		left: 0;
+		right: 0;
+		background: linear-gradient(to right, var(--color-start-red-gradient) 0%, var(--color-end-red-gradient) 100%);
+		box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+	}
+
+	.js .nav-toggle[aria-expanded="true"] + .nav-list {
+		display: flex;
+	}
+
+	.js .nav-list li {
+		display: block;
+		margin: 0;
+		border-top: 1px solid hsla(0, 0%, 100%, 0.2);
+		font-size: 1.2rem;
+		text-align: left;
+	}
+
+	.js .nav-list li > a {
+		display: block;
+		padding: 0.9rem 1.25rem;
+	}
+
+	.js .nav-list li > a[aria-current="page"] {
+		box-shadow: inset 5px 0 0 white;
+	}
+}
+
+/* Phones: the menu button shows only its icon, so the name fits beside it. Screen readers still hear "Menu" */
+@media (max-width: 600px) {
+	/* The name shrinks a little on narrow phones (below 410px), so it fits down to 320px */
+	.nav-brand {
+		font-size: min(1.3rem, 5.1vw);
+	}
+
+	.js .nav-toggle {
+		justify-content: center;
+		min-width: 44px;
+		padding: 0.4rem 0.6rem;
+	}
+
+	.nav-toggle-label {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip: rect(0, 0, 0, 0);
+		white-space: nowrap;
+	}
+}
+
+@media (max-width: 850px) and (prefers-reduced-motion: reduce) {
+	.js .nav-toggle {
+		transition: none;
+	}
+}

@@ -1,0 +1,72 @@
+---
+import { getCollection } from 'astro:content';
+
+import { profile } from '@scripts/profile';
+import { allSkills, skillMatches, skillSlug, type Skill } from '@scripts/utils';
+
+import Layout from '@layouts/Layout.astro';
+import ProjectCardGrid from '@components/ProjectCardGrid.astro';
+import SkillCard from '@components/SkillCard.astro';
+
+export async function getStaticPaths() {
+	return allSkills.map((skill) => ({
+		params: { skill: skillSlug(skill) },
+		props: { skill }
+	}));
+}
+
+const { skill } = Astro.props as { skill: Skill };
+
+// A project matches by the skill's name, id or any of its aliases
+const filterProjectsBySkill = async () => {
+	const projects = await getCollection('projects') as any[];
+	return projects.filter(project => project.data.status !== 'archived' && project.data.status !== 'hidden')
+		.filter(project => project.data.technologies?.some((tech: string) => skillMatches(skill, tech)))
+		.sort((a, b) => 
+			(b.data.priority || 0) - (a.data.priority || 0)
+		);
+};
+const sortedProjects = await filterProjectsBySkill();
+
+// Names the projects, e.g. "Projects by ... that use Vulkan: Magma Engine."
+const projectNames = new Intl.ListFormat('en', { type: 'conjunction' }).format(sortedProjects.map(project => project.data.title));
+const description = sortedProjects.length > 0
+	? `Projects by ${profile.name} that use ${skill.name}: ${projectNames}.`
+	: `No published project by ${profile.name} uses ${skill.name} yet.`;
+
+// Without projects the page shows the skill's own card instead of an empty grid, and stays out of search engines
+// and the sitemap (noindex): it has little to offer on its own (S10 of the evaluation)
+const isEmpty = sortedProjects.length === 0;
+---
+
+<Layout title={`${skill.name} projects`} description={description} noindex={isEmpty}>
+	{isEmpty ? (
+		<main id="main-content" tabindex="-1" class="skill-empty">
+			<h1>Projects using {skill.name}</h1>
+			<p>No published project uses {skill.name} yet. This is what I have done with it so far:</p>
+			<div class="skill-empty-card">
+				<SkillCard skill={skill} linked={false} headingLevel={2} />
+			</div>
+			<p><a href="/skills/">&larr; All skills</a></p>
+		</main>
+	) : (
+		<ProjectCardGrid projects={sortedProjects} title={`Projects using ${skill.name}`} />
+	)}
+</Layout>
+
+<style>
+	.skill-empty {
+		padding: 1.5rem 1rem 2.5rem;
+	}
+
+	.skill-empty p {
+		margin: 1rem auto;
+		font-size: 1.1rem;
+	}
+
+	.skill-empty-card {
+		max-width: 640px;
+		margin: 1.5rem auto;
+		text-align: left;
+	}
+</style>

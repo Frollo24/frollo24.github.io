@@ -1,0 +1,94 @@
+:root {
+	--main-wrapper-height: calc(100vh - var(--desktop-header-height) - 70px); /* Full viewport height minus the header and the footer */
+	--main-wrapper-height-mobile: calc(100vh - var(--mobile-header-height) - 70px); /* Full viewport height minus the compact mobile header and the footer */
+}
+
+/* Adjust main-wrapper height for touch devices where the header may not be present */
+@media (pointer: coarse) {
+	/* :root {
+		--main-wrapper-height: calc(100vh - (60px + 2rem) - 70px); /* Full viewport height minus header, footer, and padding * /
+	} */
+}
+
+/*
+ * The page itself scrolls (A4 of the evaluation), so the keyboard (Space, Page Down, Home, End) works without
+ * clicking first, and the scrollbar is the page's own. Each section is one topic:
+ * - Computers: the page snaps to one section at a time, centred between the header and the footer.
+ * - Phones (850px or less): several sections are taller than the screen, so the snap is gentle. It only aligns a
+ *   section's top under the header when the scroll stops close to it, and never pulls in the middle of a text.
+ */
+html {
+	scroll-snap-type: y mandatory;
+	scroll-padding-top: var(--desktop-header-height);
+	scroll-padding-bottom: 70px; /* The footer, always visible below */
+}
+
+/* The footer stays on screen, as before, so every section sits in the space between the header and the footer */
+.main-container > footer {
+	position: sticky;
+	bottom: 0;
+	z-index: 1000;
+}
+
+/* The grey gradient stays still behind the sections, as when only the inner box scrolled */
+main {
+	background-attachment: fixed;
+}
+
+@media (max-width: 850px) {
+	html {
+		scroll-snap-type: y proximity;
+		scroll-padding-top: var(--mobile-header-height);
+	}
+}
+
+.main-wrapper {
+	display: grid;
+	grid-template-rows: repeat(auto-fill, 1fr);
+	/* One column as wide as the wrapper: wide content can no longer push every section past the edge */
+	grid-template-columns: minmax(0, 1fr);
+	align-items: center;
+	justify-items: center;
+	gap: 2.5rem;
+
+	max-width: 100%;
+	margin: 0 auto;
+	padding: 2rem 1rem;
+}
+
+.main-wrapper section {
+	width: 90%;
+	min-height: calc(var(--main-wrapper-height) - 8px); /* Account for padding */
+	object-fit: contain;
+	scroll-snap-align: center;
+	scroll-snap-stop: always;
+
+	background-color: hsla(0, 0%, 99%, 0.5); /* Semi-transparent background */
+	border: 1px solid #e0e0e0;
+	border-radius: 8px;
+	
+	backdrop-filter: blur(10px);
+}
+
+@media (max-width: 850px) {
+	.main-wrapper section {
+		min-height: calc(var(--main-wrapper-height-mobile) - 8px); /* Account for padding */
+		scroll-snap-align: start;
+		scroll-snap-stop: normal;
+	}
+}
+
+/* Phones: full-width sections, so a 320px project card fits on a 375px screen */
+@media (max-width: 600px) {
+	.main-wrapper {
+		padding-inline: 0.5rem;
+	}
+
+	.main-wrapper section {
+		width: 100%;
+	}
+}
+
+.main-wrapper :is(h1, h2) {
+	margin-bottom: 0.5rem;
+}

@@ -1,0 +1,91 @@
+---
+import { Image } from 'astro:assets';
+import { getAssetImage } from '@scripts/images';
+import { profile } from '@scripts/profile';
+import SectionsLayout from '@layouts/SectionsLayout.astro';
+import Section from '@components/Section.astro';
+import ExternalLink from '@components/ExternalLink.astro';
+
+// Invite link to my future Discord server: the Discord icon stays hidden while this is empty.
+const discordServer = '';
+
+const description = `Contact ${profile.name} (${profile.alias}) about a project or a job offer in graphics programming or C++, on LinkedIn or by email.`;
+---
+
+<SectionsLayout title="Contact" description={description}>
+	<Section title="Contact" level={1}>
+		<p>
+			I don't use social media much, but if you'd like to discuss a project or make a job offer, please feel free to reach out.
+			You can find me on <ExternalLink href={profile.links.linkedin}>LinkedIn</ExternalLink> or contact me by email.
+			Please use my email only for business inquiries or other important matters. I will get back to you as soon as possible <b>:)</b>
+		</p>
+		<div class="socialmedia">
+			{discordServer && (
+				<figure>
+					<ExternalLink href={discordServer} hideArrow>
+						<Image src={getAssetImage('media/discord.png')} alt="Discord" width={125} densities={[1, 2]} />
+					</ExternalLink>
+					<figcaption>Discord <span aria-hidden="true">↗</span></figcaption>
+				</figure>
+			)}
+			<figure>
+				<ExternalLink href={profile.links.github} hideArrow>
+					<Image src={getAssetImage('media/github.png')} alt="GitHub" width={125} densities={[1, 2]} />
+				</ExternalLink>
+				<figcaption>GitHub <span aria-hidden="true">↗</span></figcaption>
+			</figure>
+			<figure>
+				<ExternalLink href={profile.links.linkedin} hideArrow>
+					<Image src={getAssetImage('media/linkedin.png')} alt="LinkedIn" width={125} densities={[1, 2]} />
+				</ExternalLink>
+				<figcaption>LinkedIn <span aria-hidden="true">↗</span></figcaption>
+			</figure>
+			<figure>
+				<a href="mailto:ministrofrollo24@gmail.com">
+					<Image src={getAssetImage('media/gmail.png')} alt="Gmail" width={125} densities={[1, 2]} />
+				</a>
+				<figcaption>Gmail</figcaption>
+			</figure>
+		</div>
+	</Section>
+</SectionsLayout>
+
+<style>
+	.socialmedia {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 5rem;
+		margin-top: 2rem;
+	}
+
+	.socialmedia figure {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		text-align: center;
+	}
+
+	.socialmedia figure img {
+		width: 125px;
+		height: 125px;
+		object-fit: contain;
+		transition: 0.2s ease-in-out;
+	}
+
+	.socialmedia figure img:hover {
+		transition: 0.2s ease-in-out;
+		filter: brightness(0.7);
+	}
+
+	@media (max-width: 600px) {
+		.socialmedia {
+			gap: 2rem;
+		}
+
+		.socialmedia figure img {
+			width: 75px;
+			height: 75px;
+		}
+	}
+</style>

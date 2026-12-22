@@ -1,0 +1,155 @@
+---
+import { Image } from 'astro:assets';
+import { getAssetImage } from '@scripts/images';
+
+// A grid of linked images with a caption under each (three columns on desktop by default, two on tablets and phones), all cut
+// to 16:9. ProjectGallery uses it for the Home's project images; the Art page, for its renders. An image whose subject
+// is small (a pane of glass in the middle of a large render) can be enlarged around that subject with `crop`.
+export interface GalleryEntry {
+	// Path inside src/assets/images (e.g. "screenshots/computer-graphics/luminx/fog-rendering.png")
+	image: string;
+	// What the image shows, for screen readers
+	alt: string;
+	// The caption, which is also the link's text
+	title: string;
+	href: string;
+	// How much the image is enlarged, and the point kept in the middle of the frame, as fractions of the image's width
+	// and height (see the renders in src/scripts/art.ts)
+	crop?: { zoom: number; x: number; y: number };
+}
+
+interface Props {
+	items: GalleryEntry[];
+	// Columns on wide screens
+	columns?: number;
+}
+
+const { items, columns = 3 } = Astro.props;
+
+const entries = items.map((item) => {
+	const zoom = item.crop?.zoom ?? 1;
+	return {
+		...item,
+		src: getAssetImage(item.image),
+		// An enlarged image needs a file as many times wider as it is enlarged
+		widths: zoom > 1 ? [480, 960, 1440, 1920] : [320, 480, 640, 960],
+		sizes: `(max-width: 900px) ${Math.round(45 * zoom)}vw, ${Math.round((84 / columns) * zoom)}vw`,
+		style: item.crop ? `--zoom: ${zoom}; --focus-x: ${item.crop.x * 100}%; --focus-y: ${item.crop.y * 100}%` : undefined,
+	};
+});
+---
+
+<ul class="gallery" style={`--columns: ${columns}`}>
+	{entries.map(({ src, alt, title, href, widths, sizes, style }) => (
+		<li>
+			<a href={href}>
+				<span class:list={['gallery-frame', { 'gallery-crop': style }]} style={style}>
+					<Image src={src} alt={alt} widths={widths} sizes={sizes} />
+				</span>
+				<span class="gallery-caption">{title}</span>
+			</a>
+		</li>
+	))}
+</ul>
+
+<style>
+	.gallery {
+		display: grid;
+		grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+		gap: 0.75rem;
+		width: 80%;
+		margin: 1rem auto 0;
+		padding: 0;
+		align-content: center;
+		list-style: none;
+	}
+
+	.gallery a {
+		display: block;
+		color: inherit;
+		text-decoration: none;
+		border-radius: 0.5rem;
+	}
+
+	.gallery a:focus-visible {
+		outline: 3px solid var(--color-links);
+		outline-offset: 3px;
+	}
+
+	/* Always 16:9, cropped to fill, like the project cards */
+	.gallery-frame {
+		display: block;
+		aspect-ratio: 16 / 9;
+		overflow: hidden;
+		border-radius: 0.5rem;
+		transition: transform 0.3s ease, box-shadow 0.3s ease;
+	}
+
+	.gallery-frame img {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	/* An enlarged image of any shape, with its point (--focus-x, --focus-y) in the middle of the frame, like RenderGrid */
+	.gallery-crop {
+		position: relative;
+	}
+
+	.gallery-crop img {
+		position: absolute;
+		top: 50%;
+		left: 50%;
+		width: calc(var(--zoom) * 100%);
+		max-width: none;
+		height: auto;
+		transform: translate(calc(-1 * var(--focus-x)), calc(-1 * var(--focus-y)));
+	}
+
+	.gallery a:hover .gallery-frame,
+	.gallery a:focus-visible .gallery-frame {
+		transform: scale(1.03);
+		box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+	}
+
+	.gallery-caption {
+		display: block;
+		margin-top: 0.3rem;
+		font-size: 0.9rem;
+		text-align: center;
+	}
+
+	.gallery a:hover .gallery-caption,
+	.gallery a:focus-visible .gallery-caption {
+		color: var(--color-links-hover);
+	}
+
+	@media (max-width: 900px) {
+		.gallery {
+			grid-template-columns: repeat(2, 1fr);
+		}
+	}
+
+	/* Phones keep two columns, so six images don't push the next section far down */
+	@media (max-width: 600px) {
+		.gallery {
+			gap: 0.5rem;
+		}
+
+		.gallery-caption {
+			font-size: 0.8rem;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.gallery-frame {
+			transition: none;
+		}
+
+		.gallery a:hover .gallery-frame,
+		.gallery a:focus-visible .gallery-frame {
+			transform: none;
+		}
+	}
+</style>

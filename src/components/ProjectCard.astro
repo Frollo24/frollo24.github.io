@@ -1,0 +1,215 @@
+---
+import { Image } from 'astro:assets';
+import TechnologiesList from './TechnologiesList.astro';
+import { initialsOf } from '@scripts/utils';
+import { getAssetImage } from '@scripts/images';
+
+interface Props {
+	project: any;
+	showYear?: boolean;
+	// 3 when the cards sit under a section's h2 (Home, Projects), 2 under the page's h1 (default)
+	headingLevel?: 2 | 3;
+}
+
+const { project, showYear, headingLevel = 2 } = Astro.props;
+const Heading = headingLevel === 3 ? 'h3' : 'h2';
+const { title, description, slug, year, technologies, thumbnail } = project.data;
+const href = `/projects/${slug}/`;
+---
+
+<article class="project-card">
+	<div class="project-thumbnail">
+		{thumbnail
+			? <Image src={getAssetImage(thumbnail)} alt={`${title} screenshot`} width={320} densities={[1, 2]} />
+			: <span class="project-thumbnail-placeholder" aria-hidden="true">{initialsOf(title)}</span>}
+		{showYear && year && <span class="project-year"><span class="sr-only">Year </span>{year}</span>}
+	</div>
+
+	<div class="project-content">
+		<Heading>
+			<a href={href} class="project-title">{title}</a>
+		</Heading>
+		<p class="project-description">{description}</p>
+		{technologies && <TechnologiesList technologies={technologies} />}
+		<span class="read-more" aria-hidden="true">Read More</span>
+	</div>
+</article>
+
+<style>
+	/*
+	 * A fixed-size "card": the card sets its own width and height, so it looks the same
+	 * in a flex row, a grid or the horizontal carousel. It only narrows when its container
+	 * is narrower than the card (small phones).
+	 */
+	.project-card {
+		--card-width: 320px;
+		--card-height: 480px;
+
+		display: flex;
+		flex-direction: column;
+		flex: none;
+		position: relative;
+		width: var(--card-width);
+		max-width: 100%;
+		height: var(--card-height);
+		padding: 1rem;
+		overflow: hidden;
+		background-color: hsla(0, 0%, 95%, 0.5);
+		border: 1px solid hsla(0, 0%, 87%, 0.5);
+		border-radius: 8px;
+		text-align: center;
+		backdrop-filter: blur(5px);
+		transition: all 0.3s ease;
+	}
+
+	@media (max-width: 850px) {
+		.project-card {
+			scroll-snap-align: center;
+		}
+	}
+
+	.project-card:hover,
+	.project-card:focus-within {
+		box-shadow: 12px 12px 12px rgba(0, 0, 0, 0.1),
+			6px 6px 12px rgba(255, 255, 255, 0.8) inset;
+	}
+
+	/* Thumbnail: always 16:9, cropped to fill */
+	.project-thumbnail {
+		flex: none;
+		position: relative;
+		margin-bottom: 0.9rem;
+		aspect-ratio: 16 / 9;
+		overflow: hidden;
+		background-color: hsla(0, 0%, 80%, 0.6);
+		border-radius: 6px;
+	}
+
+	.project-thumbnail img {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		transition: transform 0.5s ease;
+	}
+
+	.project-card:hover .project-thumbnail img,
+	.project-card:focus-within .project-thumbnail img {
+		transform: scale(1.04);
+	}
+
+	/* No screenshot yet: the project's initials on the site's red gradient, like the skills without a logo */
+	.project-thumbnail-placeholder {
+		display: grid;
+		place-items: center;
+		position: absolute;
+		inset: 0;
+		color: white;
+		background: linear-gradient(135deg, var(--color-start-red-gradient), var(--color-end-red-gradient));
+		font-size: 3.5rem;
+		font-weight: 800;
+		letter-spacing: 0.04em;
+		box-shadow: inset 0 0 0 4px hsla(0, 0%, 100%, 0.2);
+	}
+
+	/* Year stamp in the corner, like the index of a playing card */
+	.project-year {
+		position: absolute;
+		top: 0.6rem;
+		right: 0.6rem;
+		padding: 0.2rem 0.55rem;
+		color: white;
+		background: linear-gradient(to right, var(--color-start-red-gradient), var(--color-end-red-gradient));
+		border-radius: 4px;
+		font-size: 0.75rem;
+		font-weight: 700;
+		letter-spacing: 0.06em;
+		font-variant-numeric: tabular-nums;
+		box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+	}
+
+	.project-content {
+		display: flex;
+		flex-direction: column;
+		flex: 1;
+		gap: 0.5rem;
+		min-height: 0;
+	}
+
+	/* Fixed card, so long text is clamped: titles to 2 lines, descriptions to 4 */
+	.project-content :is(h2, h3) {
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+		line-clamp: 2;
+		margin: 0;
+		overflow: hidden;
+		font-size: 1.5rem;
+		line-height: 1.2;
+	}
+
+	/* The title link covers the whole card, so the card is one click target and one tab stop */
+	.project-title::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		z-index: 1;
+	}
+
+	.project-title:focus-visible {
+		outline: none;
+	}
+
+	.project-card:has(.project-title:focus-visible) {
+		outline: 3px solid var(--color-links);
+		outline-offset: 3px;
+	}
+
+	.project-description {
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 4;
+		line-clamp: 4;
+		overflow: hidden;
+		color: #555;
+		font-size: 0.95rem;
+		line-height: 1.45;
+		text-align: center;
+	}
+
+	/* Technology tags sit above the card-wide link so they stay clickable */
+	.project-content :global(.technologies) {
+		margin: 0.25rem 0 0;
+	}
+
+	.project-content :global(.tech-tag) {
+		position: relative;
+		z-index: 2;
+	}
+
+	/* "Read More" is pinned to the bottom edge of every card */
+	.read-more {
+		margin-top: auto;
+		padding-top: 0.75rem;
+		color: var(--color-links);
+		border-top: 1px solid hsla(0, 0%, 0%, 0.08);
+		font-weight: 500;
+	}
+
+	.project-card:hover .read-more {
+		color: var(--color-links-hover);
+		/* text-decoration: underline; */
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.project-card,
+		.project-thumbnail img {
+			transition: none;
+		}
+
+		.project-card:hover .project-thumbnail img,
+		.project-card:focus-within .project-thumbnail img {
+			transform: none;
+		}
+	}
+</style>

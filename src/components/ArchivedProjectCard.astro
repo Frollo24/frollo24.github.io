@@ -1,0 +1,255 @@
+---
+import { Image } from 'astro:assets';
+import TechnologiesList from '@components/TechnologiesList.astro';
+import ExternalLink from '@components/ExternalLink.astro';
+import { getAssetImage } from '@scripts/images';
+import { initialsOf } from '@scripts/utils';
+
+interface Props {
+	project: any;
+}
+
+const { project } = Astro.props;
+const { title, description, slug, year, technologies, link, thumbnail } = project.data;
+const href = `/projects/${slug}/`;
+---
+
+<article class="archived-card">
+	<div class="archived-thumbnail">
+		{/* The grid columns are at most 360px wide */}
+		{/* Without a screenshot, the project's initials stand in for it, as on the other project cards */}
+		{thumbnail
+			? <Image src={getAssetImage(thumbnail)} alt={`${title} screenshot`} widths={[360, 720]} sizes="(max-width: 400px) 100vw, 360px" />
+			: <span class="archived-placeholder" aria-hidden="true">{initialsOf(title)}</span>}
+		<span class="archived-badge">
+			<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false">
+				<path fill="currentColor" d="M20.54 5.23 19.15 3.55A1.45 1.45 0 0 0 18 3H6c-.47 0-.88.21-1.16.55L3.46 5.23A1.98 1.98 0 0 0 3 6.5V19a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.5c0-.48-.17-.93-.46-1.27ZM12 17.5 6.5 12H10v-2h4v2h3.5L12 17.5ZM5.12 5l.81-1h12l.94 1H5.12Z" />
+			</svg>
+			Archived
+		</span>
+		{year && <span class="archived-year">{year}</span>}
+	</div>
+
+	<div class="archived-content">
+		<h3>
+			<a href={href} class="archived-title">{title}</a>
+		</h3>
+		<p class="archived-description">{description}</p>
+		{technologies && <TechnologiesList technologies={technologies} />}
+		<div class="archived-actions">
+			<span class="archived-more" aria-hidden="true">View details →</span>
+			{link && (
+				<ExternalLink href={link} class="archived-external" context={`of ${title}`}>Source</ExternalLink>
+			)}
+		</div>
+	</div>
+</article>
+
+<style>
+	.archived-card {
+		--archive-ink: hsl(0, 0%, 92%);
+		--archive-muted: hsl(0, 0%, 72%);
+		--archive-accent: hsl(5, 100%, 64%);
+
+		display: flex;
+		flex-direction: column;
+		position: relative;
+		overflow: hidden;
+		background-color: hsla(0, 0%, 100%, 0.05);
+		border: 1px dashed hsla(0, 0%, 100%, 0.28);
+		border-radius: 10px;
+		text-align: left;
+		transition: border-color 0.3s ease, background-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+	}
+
+	.archived-card:hover,
+	.archived-card:focus-within {
+		background-color: hsla(0, 0%, 100%, 0.09);
+		border: 1px solid var(--archive-accent);
+		box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+		transform: translateY(-3px);
+	}
+
+	/* Thumbnail: faded like an old photo, back to full colour on hover or keyboard focus */
+	.archived-thumbnail {
+		position: relative;
+		aspect-ratio: 16 / 9;
+		overflow: hidden;
+		background-color: hsl(220, 8%, 18%);
+	}
+
+	.archived-thumbnail img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		filter: grayscale(100%) sepia(20%) brightness(0.8) contrast(0.95);
+		transform: scale(1.01);
+		transition: filter 0.5s ease, transform 0.5s ease;
+	}
+
+	.archived-card:hover .archived-thumbnail img,
+	.archived-card:focus-within .archived-thumbnail img {
+		filter: none;
+		transform: scale(1.05);
+	}
+
+	/* Faded like the screenshots, and lit in the archive's accent on hover or keyboard focus */
+	.archived-placeholder {
+		display: grid;
+		place-items: center;
+		position: absolute;
+		inset: 0;
+		color: hsla(0, 0%, 100%, 0.22);
+		font-size: 3.5rem;
+		font-weight: 800;
+		letter-spacing: 0.04em;
+		transition: color 0.5s ease;
+	}
+
+	.archived-card:hover .archived-placeholder,
+	.archived-card:focus-within .archived-placeholder {
+		color: var(--archive-accent);
+	}
+
+	.archived-badge,
+	.archived-year {
+		position: absolute;
+		top: 0.75rem;
+		padding: 0.25rem 0.6rem;
+		border-radius: 4px;
+		font-size: 0.75rem;
+		font-weight: 700;
+		letter-spacing: 0.06em;
+	}
+
+	.archived-badge {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+		left: 0.75rem;
+		color: white;
+		background-color: hsla(0, 0%, 8%, 0.78);
+		border: 1px solid hsla(0, 0%, 100%, 0.25);
+		text-transform: uppercase;
+		backdrop-filter: blur(4px);
+	}
+
+	.archived-year {
+		right: 0.75rem;
+		color: hsl(0, 0%, 12%);
+		background-color: hsla(45, 60%, 88%, 0.92);
+		font-variant-numeric: tabular-nums;
+		transform: rotate(3deg);
+	}
+
+	.archived-content {
+		display: flex;
+		flex-direction: column;
+		flex-grow: 1;
+		gap: 0.6rem;
+		padding: 1.1rem 1.25rem 1.25rem;
+	}
+
+	.archived-content h3 {
+		font-size: 1.25rem;
+		line-height: 1.25;
+	}
+
+	.archived-title,
+	.archived-title:visited {
+		color: var(--archive-ink);
+	}
+
+	.archived-title:hover {
+		color: var(--archive-accent);
+	}
+
+	/* The title link covers the whole card, so the card is one click target and one tab stop */
+	.archived-title::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		z-index: 1;
+	}
+
+	.archived-title:focus-visible {
+		outline: none;
+	}
+
+	.archived-card:has(.archived-title:focus-visible) {
+		outline: 3px solid var(--archive-accent);
+		outline-offset: 3px;
+	}
+
+	.archived-description {
+		color: var(--archive-muted);
+		font-size: 0.95rem;
+		line-height: 1.5;
+		text-align: left;
+	}
+
+	/* Technology tags: muted outline pills, above the card-wide link so they stay clickable */
+	.archived-content :global(.technologies) {
+		justify-content: flex-start;
+		margin: 0.25rem 0 0;
+	}
+
+	.archived-content :global(.tech-tag) {
+		position: relative;
+		z-index: 2;
+		color: var(--archive-muted);
+		background-color: transparent;
+		border: 1px solid hsla(0, 0%, 100%, 0.22);
+		font-size: 0.8rem;
+	}
+
+	.archived-content :global(.tech-tag a),
+	.archived-content :global(.tech-tag a:visited) {
+		color: var(--archive-ink);
+	}
+
+	.archived-content :global(.tech-tag:hover) {
+		background-color: hsla(0, 0%, 100%, 0.1);
+	}
+
+	.archived-actions {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		gap: 1rem;
+		margin-top: auto;
+		padding-top: 0.75rem;
+		border-top: 1px dashed hsla(0, 0%, 100%, 0.18);
+		font-size: 0.9rem;
+		font-weight: 600;
+	}
+
+	.archived-more {
+		color: var(--archive-accent);
+	}
+
+	.archived-external,
+	.archived-external:visited {
+		position: relative;
+		z-index: 2;
+		color: var(--archive-ink);
+	}
+
+	.archived-external:hover {
+		color: var(--archive-accent);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.archived-card,
+		.archived-thumbnail img {
+			transition: none;
+		}
+
+		.archived-card:hover,
+		.archived-card:focus-within,
+		.archived-card:hover .archived-thumbnail img,
+		.archived-card:focus-within .archived-thumbnail img {
+			transform: none;
+		}
+	}
+</style>

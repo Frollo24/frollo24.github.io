@@ -1,0 +1,51 @@
+[
+	{
+		"name" : "OpenGL",
+		"aliases" : ["OpenGL DSA"],
+		"image" : "opengl.png",
+		"level" : 5,
+		"project" : "Luminx",
+		"comment" : "A collection of OpenGL apps for exploring lighting and shading techniques, built in C++ with GLFW and Glad."
+	},
+	{
+		"name" : "Vulkan",
+		"image" : "vulkan.png",
+		"level" : 4,
+		"project" : "Magma",
+		"comment" : "A render engine where I implemented Depth prepass, SSAO, Physically Based Rendering and Skybox rendering."
+	},
+	{
+		"name" : "OpenGL SC",
+		"id" : "openglsc",
+		"aliases" : ["OpenGL Safety Critical"],
+		"image" : "openglsc.png",
+		"level" : 3,
+		"project" : "Work at Bertrandt Group",
+		"comment" : "The safety-critical profile of OpenGL, used by the rendering engine for avionics simulation that I upgraded to Vulkan SC."
+	},
+	{
+		"name" : "Vulkan SC",
+		"id" : "vulkansc",
+		"aliases" : ["Vulkan Safety Critical"],
+		"image" : "vulkansc.png",
+		"level" : 3,
+		"project" : "Work at Bertrandt Group",
+		"comment" : "The safety-critical version of Vulkan: I upgraded a rendering engine for avionics simulation from OpenGL SC to Vulkan SC."
+	},
+	{
+		"name" : "DirectX",
+		"aliases" : ["DirectX 11", "DirectX 12", "DX11", "DX12"],
+		"image" : "directx.png",
+		"level" : 2,
+		"project" : "API comparison apps",
+		"comment" : "Simple applications with DirectX 11 and 12 and the Windows SDK, which I built to compare DirectX with OpenGL and Vulkan."
+	},
+	{
+		"name" : "WebGL",
+		"aliases" : ["WebGL 1", "WebGL 2"],
+		"image" : "webgl.png",
+		"level" : 2,
+		"noProject" : "close to OpenGL",
+		"comment" : "Its API and way of working are very close to OpenGL's, which I know in depth, so I can work with it comfortably."
+	}
+]

@@ -1,0 +1,18 @@
+---
+import { sortProjectsByPriority } from '@scripts/utils';
+import { profile } from '@scripts/profile';
+import { pageUrl, projectListSchema } from '@scripts/structured-data';
+
+import Layout from '@layouts/Layout.astro';
+import ProjectCardGrid from '@components/ProjectCardGrid.astro';
+
+const sortedProjectsComputerGraphics = await sortProjectsByPriority('projectsComputerGraphics');
+const title = "Computer Graphics Projects";
+const description = `Computer graphics projects by ${profile.name}: rendering engines in Vulkan and OpenGL, lighting and shading experiments and GPU grass in Unity.`;
+
+const structuredData = [projectListSchema(Astro.site ?? Astro.url, pageUrl(Astro), title, sortedProjectsComputerGraphics)];
+---
+
+<Layout title={title} description={description} structuredData={structuredData}>
+	<ProjectCardGrid projects={sortedProjectsComputerGraphics} title={title} />
+</Layout>

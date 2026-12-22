@@ -1,0 +1,54 @@
+[
+	{
+		"name" : "Linux",
+		"image" : "linux.png",
+		"level" : 4,
+		"project" : "Custom Linux Compositor",
+		"comment" : "My development environment at work and for neural rendering research on GPU clusters, and the platform of my custom compositor."
+	},
+	{
+		"name" : "Windows",
+		"image" : "windows.png",
+		"level" : 4,
+		"project" : "My graphics engines and games",
+		"comment" : "My main development environment for graphics applications: my engines and game projects, and C++ at work."
+	},
+	{
+		"name" : "Mir",
+		"image" : "ubuntu.png",
+		"level" : 3,
+		"project" : "Custom Linux Compositor",
+		"comment" : "Library for building Wayland compositors, the base of my custom Linux compositor."
+	},
+	{
+		"name" : "Wayland",
+		"image" : "wayland.png",
+		"level" : 3,
+		"project" : "Custom Linux Compositor",
+		"comment" : "Part of the low-level Linux graphics stack I worked with for window management and rendering."
+	},
+	{
+		"name" : "X11",
+		"aliases" : ["X Window System", "Xorg"],
+		"image" : "xorg.png",
+		"level" : 3,
+		"project" : "Custom Linux Compositor",
+		"comment" : "Part of the low-level Linux graphics stack I worked with for window management and rendering."
+	},
+	{
+		"name" : "NVIDIA Jetson",
+		"id" : "nvidia-jetson",
+		"aliases" : ["Jetson", "Jetson Orin Nano", "NVIDIA Jetson Orin Nano"],
+		"image" : "nvidia-jetson.png",
+		"level" : 3,
+		"project" : "Work at Adevex Soluciones",
+		"comment" : "An AI radio-frequency detection pipeline running on a Jetson Orin Nano (8 GB) under Linux ARM, with CUDA, TensorRT and cuFFT: 4.61 ms average end-to-end latency."
+	},
+	{
+		"name" : "Arduino",
+		"image" : "arduino.png",
+		"level" : 2,
+		"project" : "Bluetooth-controlled car",
+		"comment" : "Where I started programming, in 2014. In 2017 I built a small car that I could control over Bluetooth."
+	}
+]

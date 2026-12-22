@@ -1,0 +1,80 @@
+---
+import { getAssetImage } from '@scripts/images';
+import type { ArtPiece } from '@scripts/art';
+
+// A row of pixel art that wraps, each sprite on its own tile. Every sprite is shown at a whole multiple of its size,
+// the same for the whole row, so all its pixels are sharp squares of one size: scale 3 shows a 20 × 20 sprite at 60 × 60.
+// A piece with a scale of its own keeps it, for rows that mix sprites of different sizes.
+// The original PNGs (a few hundred bytes each) are served as they are: resizing them or turning them into WebP would
+// blur or smudge the pixels.
+interface Props {
+	items: ArtPiece[];
+	// For the pieces without a scale of their own
+	scale: number;
+	// A fixed number of columns, with tiles of the same size in each row and column (e.g. 5 for 25 sprites in a 5 × 5
+	// grid). Phones always wrap the tiles freely. Without it, the tiles wrap freely everywhere.
+	columns?: number;
+}
+
+const { items, scale, columns } = Astro.props;
+
+const sprites = items.map((piece) => {
+	const image = getAssetImage(piece.file);
+	const factor = piece.scale ?? scale;
+	return { src: image.src, width: image.width * factor, height: image.height * factor, alt: piece.alt };
+});
+---
+
+<ul class:list={['pixel-art-grid', { 'pixel-art-columns': columns }]} style={columns ? `--columns: ${columns}` : undefined}>
+	{sprites.map(({ src, width, height, alt }) => (
+		<li>
+			<img src={src} width={width} height={height} alt={alt} loading="lazy" decoding="async" />
+		</li>
+	))}
+</ul>
+
+<style>
+	.pixel-art-grid {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		align-items: center;
+		gap: 0.75rem;
+		margin: 0.75rem auto 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.pixel-art-grid li {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		padding: 0.6rem;
+		background-color: hsla(0, 0%, 100%, 0.65);
+		border: 1px solid #e0e0e0;
+		border-radius: 0.5rem;
+	}
+
+	.pixel-art-grid img {
+		display: block;
+		image-rendering: pixelated;
+	}
+
+	@media (min-width: 601px) {
+		.pixel-art-columns {
+			display: grid;
+			grid-template-columns: repeat(var(--columns), auto);
+			justify-content: center;
+		}
+	}
+
+	@media (max-width: 600px) {
+		.pixel-art-grid {
+			gap: 0.5rem;
+		}
+
+		.pixel-art-grid li {
+			padding: 0.4rem;
+		}
+	}
+</style>

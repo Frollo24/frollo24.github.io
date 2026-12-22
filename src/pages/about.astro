@@ -1,0 +1,123 @@
+---
+import SectionsLayout from '@layouts/SectionsLayout.astro';
+import Section from '@components/Section.astro';
+import PhotoGallery from '@components/PhotoGallery.astro';
+import { Image } from 'astro:assets';
+import { getAssetImage } from '@scripts/images';
+import { profile } from '@scripts/profile';
+import { pageUrl, profilePageSchema } from '@scripts/structured-data';
+
+const description = `About ${profile.name} (${profile.alias}): from game development studies to real-time rendering, neural rendering research, avionics and GPU software in C++.`;
+
+// Structured data: a profile page about the person
+const structuredData = [await profilePageSchema(Astro.site ?? Astro.url, pageUrl(Astro), 'About Me', description)];
+
+// Pictures under each section, in src/assets/images/about (no visible titles, only their descriptions for screen readers)
+const videogames = [
+	{ file: 'about/videogames/minecraft', alt: 'Minecraft: a wooden room lit by lanterns, with a fire pit in the floor' },
+	{ file: 'about/videogames/pokemon', alt: 'A battle in a Game Boy Advance Pokémon game: Flygon against Golbat' },
+	{ file: 'about/videogames/temtem', alt: 'A Temtem battle in a sunny desert canyon' },
+	{ file: 'about/videogames/moonlighter', alt: 'Moonlighter: a dungeon room with pools of red slime and enemies' },
+];
+
+const colors = [
+	{ file: 'about/colors/lights', alt: 'Long-exposure photo of tangled pink and white light trails' },
+	{ file: 'about/colors/charming', alt: 'A woman with long dark hair looking up among tall pine trees' },
+	{ file: 'about/colors/balance', alt: 'Stacked stones on a pebble beach, with the sea and the cliffs behind' },
+	{ file: 'about/colors/sea_sunset', alt: 'Rocky islets in silhouette against a sunset over a calm sea' },
+];
+
+const outside = [
+	{ file: 'about/outside/nature', alt: 'Adrian crouching and smiling in a leafy forest' },
+	{ file: 'about/outside/newday_strength', alt: 'Silhouette of a person stretching against a hazy sun' },
+	{ file: 'about/outside/valhalla_call', alt: 'Adrian on a wooden boat, holding a rope, with a lake and a forest behind' },
+];
+---
+
+<SectionsLayout title="About Me" description={description} ogType="profile" structuredData={structuredData} cvLink>
+	<Section title="About Me" level={1}>
+		<Image class="about-portrait" src={getAssetImage('about/me.png')} alt="Adrian among the bare branches of a tree" width={150} densities={[1, 2]} />
+		<p>
+			I'm Adrian Salgado Jimeno (Frollo24), a C++ software engineer from Madrid with a passion for computer graphics and game development.
+			I currently work at Adevex Soluciones as a Software Engineer, where I ported an AI-based radio-frequency detection pipeline to C++, CUDA and TensorRT
+			on an NVIDIA Jetson and improved the ImGui interface of an electronic-surveillance application. Before that, I worked at Bertrandt Group
+			as a Critical Safety Software Engineer, developing simulation software for avionics systems in modern C++ on Linux,
+			where I also upgraded a rendering engine from OpenGL SC to Vulkan SC.
+		</p>
+		<p>
+			Outside work, I build my own rendering engines and graphics experiments with OpenGL and Vulkan, which you can find on the <a href="/projects/">Projects</a> page.
+			I'm always eager to learn new techniques and to collaborate on projects where rendering and engine-level work meet.
+		</p>
+	</Section>
+	<Section title="My Journey">
+		<p>
+			My journey into programming began with a fascination for videogames and a wish to understand how they were made.
+			That led me to the Bachelor's degree in Videogame Design and Development at Rey Juan Carlos University (Madrid, 2018–2022),
+			where I mostly took on the programming role in team projects. For my Bachelor's Thesis I built OpenEngine, an OpenGL render engine
+			with physically based rendering that later evolved into Open Graphics.
+		</p>
+		<p>
+			In the summer of 2022 I worked as an XR Development Intern at Kabel, building HoloLens 2 prototypes with Unity.
+			I then studied the Master's degree in Computer Graphics, Games and Virtual Reality at the same university (2022–2024),
+			where I also worked as a research assistant in neural rendering; my Master's Thesis used a neural network to predict the global illumination of a scene.
+			From March 2025 to May 2026 I worked on safety-critical avionics simulation at Bertrandt Group, and since May 2026
+			I have been working on GPU-accelerated AI and signal processing on NVIDIA Jetson at Adevex Soluciones. You can find the full timeline on the <a href="/background/">Background</a> page.
+		</p>
+	</Section>
+	<Section title="Creativity">
+		<p>
+			I consider myself a creative and restless person. I'm always coming up with new project ideas, and I enjoy developing my own:
+			it feels like letting my imagination build a new world. That gives me plenty of motivation, so I always have something in hand.
+		</p>
+		<p>
+			That's also why I love learning everything I can. Every time I set myself a challenge and achieve it, I feel proud of the result,
+			which keeps me working hard on my projects. It's another reason why I chose to be a developer: there is always something new to learn.
+		</p>
+	</Section>
+	<Section title="Videogames">
+		<p>
+			I love developing videogames and interactive applications. I don't play videogames a lot, but I enjoy them as a way to relax.
+			Some of my favorites are Minecraft, Pokémon (the old ones), Temtem, Brawlhalla, Monster Hunter, Fire Emblem and Golden Sun.
+		</p>
+		<p>
+			I especially enjoy random-based games (Moonlighter, Soul Knight, ReDungeon), survival games (Minecraft, The Forest, Ark...) and
+			creature-collecting games (Pokémon, Temtem, Invizimals...), and they inspire me when I come up with game ideas.
+		</p>
+		<PhotoGallery items={videogames} />
+	</Section>
+	<Section title="Colors">
+		<p>
+			Another thing that catches my interest is light, and the property of light I like the most is color. I still get excited when
+			a rainbow-colored triangle I programmed shows up in a window. From there, I enjoy researching color spaces,
+			high-dynamic-range images, bloom effects...
+		</p>
+		<p>
+			That's why I also like photography, color theory, optics and optometry. I like playing with camera settings to get stunning pictures of both nature and people.
+		</p>
+		<PhotoGallery items={colors} />
+	</Section>
+	<Section title="Going outside">
+		<p>
+			I'm a very active person, and I feel very connected with nature. I like going for walks in the countryside or, when I have the chance,
+			through a forest: forests are my favorite places to walk and relax.
+		</p>
+		<p>
+			I also try to lead a healthy lifestyle, so I work out regularly, combining fitness and calisthenics.
+			I think these two workout styles go really well with my connection to nature.
+		</p>
+		<PhotoGallery items={outside} />
+	</Section>
+</SectionsLayout>
+
+<style>
+	/* The author's photo, round, between the heading and the text. 150 px keeps the section on one screen at 1366 x 768 */
+	.about-portrait {
+		display: block;
+		width: 150px;
+		height: 150px;
+		margin: 0 auto;
+		border-radius: 50%;
+		object-fit: cover;
+		box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+	}
+</style>

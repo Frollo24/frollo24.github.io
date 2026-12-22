@@ -1,0 +1,50 @@
+---
+// "Skip to content" link (A9 of the evaluation): the first stop when a keyboard user presses Tab, so they can jump
+// over the menu to the page's content. It stays hidden above the screen until it has focus.
+// It points to the page's <main id="main-content" tabindex="-1">.
+// To turn it off, set `showSkipLink` to false in Layout.astro. The link goes away; Astro still ships these styles
+// because the component stays imported, but without the link they have no visible effect: they only give <main> a
+// scroll margin and no outline when it is focused, and the id and tabindex on each <main> do nothing on their own.
+// To remove it completely: delete this file, its import and line in Layout.astro, and `id`/`tabindex` from each <main>.
+---
+
+<a class="skip-link" href="#main-content">Skip to content</a>
+
+<style>
+	.skip-link {
+		position: fixed;
+		top: 0.5rem;
+		left: 0.5rem;
+		z-index: 2000; /* above the sticky header (1000) */
+		padding: 0.6rem 1.1rem;
+		border-radius: 999px;
+		background-color: white;
+		color: var(--color-links);
+		font-weight: 700;
+		text-decoration: none;
+		box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+		transform: translateY(-200%);
+	}
+
+	.skip-link:focus {
+		transform: none;
+		outline: 3px solid var(--color-links);
+		outline-offset: 2px;
+	}
+
+	/* The content starts below the sticky header, not hidden under it */
+	:global(#main-content) {
+		scroll-margin-top: var(--desktop-header-height);
+	}
+
+	@media (max-width: 850px) {
+		:global(#main-content) {
+			scroll-margin-top: var(--mobile-header-height);
+		}
+	}
+
+	/* Focus moves into <main> when the link is used: no outline around the whole content */
+	:global(#main-content:focus) {
+		outline: none;
+	}
+</style>

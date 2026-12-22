@@ -1,0 +1,21 @@
+---
+import SectionsLayout from '@layouts/SectionsLayout.astro';
+import Section from '@components/Section.astro';
+
+interface Props {
+	title: string;
+}
+
+const { title } = Astro.props;
+---
+
+{/* Placeholder for pages still being written: published, but kept out of search results */}
+<SectionsLayout title={title} noindex>
+	<Section title="Oh, so you're here..." level={1}>
+		<p>At the moment this website is under development. Maybe if you reload it enough times, it will change. Just keep trying if you want <b>;)</b></p>
+		<br/><br/>
+		<p>(...)</p>
+		<p>So... You're curious about what's under development, right?</p>
+		<p>Well, you're in the right place! This site is a work in progress, and I'm excited to share it with you once it's ready.</p>
+	</Section>
+</SectionsLayout>

@@ -1,0 +1,289 @@
+/** Global Styles: Font settings, main layout... **/
+
+/** Order of precedence 
+	- Display 
+		- Flexbox & Grid Settings
+	- Position
+		- Position, Z-index
+	- Box model & size
+		- Visibility, Margin, Padding, Width, Height, Box-sizing, Overflow, Scroll
+	- Visuals
+		- Colors, Backgrounds, Borders
+	- Typography
+		- Font size, line height, text alignment
+	- VFX
+		- Box-shadow, Backdrop-filters
+	- Animations
+		- Transitions, keyframes
+**/
+
+* {
+	margin: 0;
+	padding: 0;
+	box-sizing: border-box;
+}
+
+/* Reduced motion: no animated transitions anywhere, also in components added later. Hover effects that move
+   or scale an element are switched off in each component (ProjectCard, ArchivedProjectCard, SkillCard...) */
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		transition-duration: 0s !important;
+		animation-duration: 0s !important;
+		animation-iteration-count: 1 !important;
+		scroll-behavior: auto !important;
+	}
+}
+
+/* The system font first. Roboto is the fallback: the copy installed on the device if there is one, otherwise
+   the site's own ('Roboto Variable', loaded in Layout.astro), which is only downloaded when it is actually used */
+body {
+	font-family: system-ui, -apple-system, Roboto, 'Roboto Variable', sans-serif;
+}
+
+/* Text for screen readers only: hidden visually, still read aloud */
+.sr-only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+	border: 0;
+}
+
+.background {
+	position: fixed;
+	z-index: -1;
+}
+
+.background img {
+	width: 100vw;
+	height: 100vh;
+	object-fit: cover;
+}
+
+.main-container {
+	display: grid;
+	grid-template-rows: auto 1fr auto;
+	/* One column as wide as the viewport: wide content (code blocks, grids) scrolls inside its own box instead of widening the whole page */
+	grid-template-columns: minmax(0, 1fr);
+	justify-items: center;
+
+	max-width: 100%;
+	min-height: 100vh;
+}
+
+.main-container > header, .main-container > footer {
+	text-align: center;
+}
+
+/* Site navigation: brand (picture + name) on the left, links on the right. Small screens: see sticky.css */
+.site-nav {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 1rem;
+	height: var(--desktop-header-height);
+	padding: 0 clamp(0.75rem, 2vw, 2rem);
+}
+
+.nav-brand {
+	display: flex;
+	align-items: center;
+	gap: 0.85rem;
+	flex: none;
+	font-size: 1.5rem;
+	font-weight: 700;
+	letter-spacing: 0.02em;
+}
+
+.nav-brand:focus-visible {
+	outline-offset: 4px;
+}
+
+/* Round picture beside the name: a photo if Layout.astro sets one, the initial otherwise */
+.brand-mark {
+	display: grid;
+	place-items: center;
+	flex: none;
+	width: 3.25rem;
+	height: 3.25rem;
+	overflow: hidden;
+	color: var(--color-start-red-gradient);
+	background-color: white;
+	border-radius: 50%;
+	font-size: 1.6rem;
+	font-weight: 800;
+	line-height: 1;
+	box-shadow: 0 0 0 3px hsla(0, 0%, 100%, 0.35), 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+.brand-mark img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+/*
+ * Up to 1100px the name and the nick do not fit on one line beside the links (or the menu button), so the nick goes
+ * below the name, smaller (A16 of the evaluation). The separator is only hidden visually: screen readers still hear
+ * "Adrian Salgado Jimeno · Frollo24". If even that does not fit (very narrow phones), the text is cut with an ellipsis
+ * instead of making the page wider than the screen.
+ */
+@media (max-width: 1100px) {
+	.nav-brand {
+		flex: 0 1 auto;
+		min-width: 0;
+	}
+
+	.brand-name {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+		line-height: 1.1;
+		text-align: left;
+	}
+
+	.brand-full-name,
+	.brand-nick {
+		overflow: hidden;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+	}
+
+	.brand-nick {
+		font-size: 0.7em;
+		font-weight: 600;
+		letter-spacing: 0.04em;
+	}
+
+	.brand-separator {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip: rect(0, 0, 0, 0);
+		white-space: nowrap;
+	}
+}
+
+/* Narrow computer windows: the name shrinks a little with the window, so it fits beside the seven links */
+@media (min-width: 851px) and (max-width: 1100px) {
+	.nav-brand {
+		gap: 0.6rem;
+		font-size: min(1.5rem, 2.2vw);
+	}
+
+	.brand-mark {
+		width: 2.75rem;
+		height: 2.75rem;
+		font-size: 1.35rem;
+	}
+}
+
+/* The links fill the height of the bar, so the hover background and the current-page bar reach its edges */
+.nav-list {
+	display: flex;
+	align-self: stretch;
+}
+
+nav ul li {
+	display: flex;
+	list-style: none;
+	font-size: 1.15rem;
+	font-weight: 600;
+}
+
+nav li > a {
+	display: flex;
+	align-items: center;
+	padding: 0 clamp(0.6rem, 1.4vw, 1.4rem);
+}
+
+/* The narrowest computer windows: from about 1000px down, the links come a little closer together (down to 8px each
+   side at 851px), so the full name still fits beside the seven links instead of being cut with an ellipsis */
+@media (min-width: 851px) and (max-width: 1000px) {
+	nav li > a {
+		padding: 0 clamp(0.5rem, calc(4.9vw - 33.5px), 1.4vw);
+	}
+}
+
+/* The menu button only exists on small screens (see sticky.css) */
+.nav-toggle {
+	display: none;
+}
+
+main {
+	padding: 4px;
+	width: 100%;
+	text-align: center;
+}
+
+/* 70px tall on every screen: sections.css sizes the full-height sections (Home, About, Contact, 404) around it */
+.main-container > footer {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	height: 70px;
+	padding: 10px;
+	width: 100%;
+}
+
+/* Copyright (link to About) and the profile and contact links, side by side */
+.footer-content {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 2rem;
+}
+
+.footer-links {
+	display: flex;
+	gap: 1.5rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	font-size: 1rem;
+}
+
+.footer-links a {
+	display: inline-block;
+	padding: 4px 2px;
+}
+
+#author {
+	display: inline-block;
+	margin: auto;
+}
+
+#author > a {
+	display: inline-block;
+	padding: 10px 20px;
+	font-size: 1.4rem;
+}
+
+/* Phones: copyright above the links, smaller, so the footer still fits in 70px */
+@media (max-width: 600px) {
+	.footer-content {
+		flex-direction: column;
+		gap: 0.25rem;
+	}
+
+	#author > a {
+		padding: 0 10px;
+		font-size: 1.15rem;
+	}
+
+	.footer-links {
+		gap: 1.25rem;
+		font-size: 0.95rem;
+	}
+
+	.footer-links a {
+		padding: 0 2px;
+	}
+}

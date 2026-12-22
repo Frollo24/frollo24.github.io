@@ -1,0 +1,45 @@
+[
+	{
+		"name" : "cURL",
+		"id" : "curl",
+		"aliases" : ["libcurl"],
+		"image" : "curl.png",
+		"level" : 3,
+		"project" : "Work at Bertrandt Group",
+		"comment" : "Networking modules in C++ for simulation software. My networking experience also covers TCP, UDP, HTTP and SSE."
+	},
+	{
+		"name" : "LibCPR",
+		"aliases" : ["CPR"],
+		"image" : "libcpr.png",
+		"level" : 3,
+		"project" : "Work at Bertrandt Group",
+		"comment" : "C++ HTTP library built on cURL, used in networking modules at work."
+	},
+	{
+		"name" : "Asio",
+		"id" : "asio",
+		"aliases" : ["Standalone Asio", "Non-Boost Asio"],
+		"image" : "boost.png",
+		"level" : 3,
+		"project" : "Work at Adevex Soluciones",
+		"comment" : "Asynchronous networking in C++ with Asio: I moved the network operations of an application to background tasks to improve its performance."
+	},
+	{
+		"name" : "Mirror Networking",
+		"id": "mirror",
+		"image" : "mirror.png",
+		"level" : 2,
+		"project" : "Pole Position 2",
+		"comment" : "An online racing game with a server-authoritative model, built on the Mirror networking library."
+	},
+	{
+		"name" : "Photon Unity Networking",
+		"id": "photon",
+		"aliases" : ["PUN", "Photon PUN", "Photon PUN 2", "Photon Unity Networking", "Photon Unity Networking 2"],
+		"image" : "photon.png",
+		"level" : 2,
+		"project" : "Blood Arrows",
+		"comment" : "An online co-op action game for 1 to 4 players, with its multiplayer built on Photon."
+	}
+]

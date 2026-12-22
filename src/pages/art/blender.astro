@@ -1,0 +1,85 @@
+---
+import SectionsLayout from '@layouts/SectionsLayout.astro';
+import Section from '@components/Section.astro';
+import Gallery from '@components/Gallery.astro';
+import type { GalleryEntry } from '@components/Gallery.astro';
+import RenderGrid from '@components/RenderGrid.astro';
+import RenderImage from '@components/RenderImage.astro';
+import ExternalLink from '@components/ExternalLink.astro';
+import { profile } from '@scripts/profile';
+import { chessPieces, cityAtNight, dissolveShader, pickArt, stainedGlass } from '@scripts/art';
+
+// All the renders made in Blender, one section for each material or scene. The Art page shows a sample of them.
+// The renders and their descriptions are in src/scripts/art.ts.
+const description = `Materials rendered in Blender by ${profile.name} (${profile.alias}): a take on Minecraft's stained glass, a dissolve shader, a city at night and chess pieces.`;
+
+// One picture for each section, linked to it
+const [glass] = pickArt(stainedGlass, ['BlueStainedGlass.png']);
+const sections: GalleryEntry[] = [
+	{ render: glass, title: 'Stained Glass', href: '#stained-glass' },
+	{ render: dissolveShader, title: 'Dissolve Shader', href: '#dissolve-shader' },
+	{ render: cityAtNight, title: 'City at Night', href: '#city-at-night' },
+	{ render: chessPieces, title: 'Chess Pieces', href: '#chess-pieces' },
+].map(({ render: { file, alt, crop }, title, href }) => ({ image: file, alt, crop, title, href }));
+---
+
+<SectionsLayout title="Blender" description={description}>
+	<Section title="Materials & Renders" level={1}>
+		<p>
+			Materials I build in Blender, and scenes I light and render with models by other people, credited in their sections.
+			Every picture in the sections below opens the whole render.
+		</p>
+		<Gallery items={sections} columns={4} />
+		<p class="back-link"><a href="/art/">&larr; Art</a></p>
+	</Section>
+	<Section title="Stained Glass" id="stained-glass">
+		<p>
+			My own take on Minecraft's stained glass, inspired by the way it looks in the ray-traced version of the game,
+			and in the same sixteen colours. The scene is the same in every render, a pane of glass in front of white blocks,
+			so only the colour changes.
+		</p>
+		<div class="art-renders">
+			<RenderGrid items={stainedGlass} columns={4} sizes="(max-width: 700px) 100vw, 40vw" />
+		</div>
+	</Section>
+	<Section title="Dissolve Shader" id="dissolve-shader">
+		<p>
+			A proof of concept for the same project as the city below, which needed crystals that form out of thin air.
+			Here one is still taking shape, with glowing edges that light the scene around it.
+		</p>
+		<RenderImage render={dissolveShader} />
+	</Section>
+	<Section title="City at Night" id="city-at-night">
+		<p>
+			A friend modelled this city, and I adjusted its materials and lights and rendered it, to give it a more polished look.
+		</p>
+		<RenderImage render={cityAtNight} />
+	</Section>
+	<Section title="Chess Pieces" id="chess-pieces">
+		<p>
+			A scene I first prepared for <ExternalLink href="https://wjakob.github.io/nori/">Nori</ExternalLink>, the educational ray tracer
+			by Wenzel Jakob, and have now remade in Blender. Sebastian Lague made the chess pieces
+			for his video <ExternalLink href="https://www.youtube.com/watch?v=Qz0KTGYJtUk">Coding Adventure: Ray Tracing</ExternalLink>.
+		</p>
+		<RenderImage render={chessPieces} />
+	</Section>
+</SectionsLayout>
+
+<style>
+	/* Four rows of 16:9 frames: on computers, no wider than lets them fit on the screen with the title and the text */
+	.art-renders {
+		width: min(85%, calc((100vh - 475px) * 16 / 9));
+		min-width: min(85%, 480px);
+		margin: 1rem auto 0;
+	}
+
+	.back-link {
+		margin-top: 1rem;
+	}
+
+	@media (max-width: 700px) {
+		.art-renders {
+			width: 100%;
+		}
+	}
+</style>

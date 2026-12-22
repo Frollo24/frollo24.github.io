@@ -1,0 +1,52 @@
+[
+	{
+		"name" : "Mixed Reality Toolkit",
+		"id": "mrtk",
+		"image" : "mrtk.png",
+		"level" : 3,
+		"project" : "XR Development Intern at Kabel",
+		"comment" : "Unity applications for Microsoft HoloLens 2 that I built during my internship at Kabel."
+	},
+	{
+		"name" : "HoloLens 2",
+		"id" : "hololens2",
+		"aliases" : ["HoloLens", "Microsoft HoloLens 2"],
+		"image" : "hololens2.png",
+		"level" : 3,
+		"project" : "XR Development Intern at Kabel",
+		"comment" : "XR prototypes built with Unity and the Mixed Reality Toolkit."
+	},
+	{
+		"name" : "Azure",
+		"aliases" : ["Microsoft Azure"],
+		"image" : "azure.png",
+		"level" : 2,
+		"project" : "XR Development Intern at Kabel",
+		"comment" : "Integrated Azure cloud services into XR applications."
+	},
+	{
+		"name" : "Azure Remote Rendering",
+		"id" : "azure-remote-rendering",
+		"aliases" : ["ARR"],
+		"image" : "azure-remote-rendering.png",
+		"level" : 2,
+		"project" : "Azure Remote Rendering Demo",
+		"comment" : "A Unity demo that renders a model on Azure's cloud GPUs and streams it to the app, made during my internship at Kabel."
+	},
+	{
+		"name" : "OpenXR",
+		"image" : "openxr.png",
+		"level" : 2,
+		"project" : "Simple XR engine in C++ (in progress)",
+		"comment" : "I'm building a simple XR engine in C++ directly on OpenXR. Before that, I used it through Unity in the HoloLens 2 Material Editor at Kabel."
+	},
+	{
+		"name" : "Google Cardboard",
+		"id" : "google-cardboard",
+		"aliases" : ["Cardboard"],
+		"image" : "cardboard.png",
+		"level" : 2,
+		"project" : "Ghost Projectile",
+		"comment" : "A VR minigame for Android phones in a Cardboard viewer, made in Unity with Google's Cardboard XR Plugin during my Master's Degree."
+	}
+]

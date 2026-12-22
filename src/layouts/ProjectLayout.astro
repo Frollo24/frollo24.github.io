@@ -1,0 +1,482 @@
+---
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import Layout from '@layouts/Layout.astro';
+import ExternalLink from '@components/ExternalLink.astro';
+import { getAssetImage } from '@scripts/images';
+import { projectsInListOrder } from '@scripts/utils';
+import { breadcrumbSchema, pageUrl, projectSchema } from '@scripts/structured-data';
+
+interface Props {
+	project: any;
+}
+
+const { project } = Astro.props;
+const { title, description, link, thumbnail, role, privateCode, license } = project.data;
+const thumbnailImage = thumbnail ? getAssetImage(thumbnail) : undefined;
+
+// License of the code: the repository's LICENSE file on GitHub, the license's SPDX page otherwise
+const licenseUrl = license && (link && new URL(link).hostname === 'github.com'
+	? `${link.replace(/\/$/, '')}/blob/HEAD/LICENSE`
+	: `https://spdx.org/licenses/${license}.html`);
+
+// Links at the end of the page: the previous and next projects, in the order of the All Projects page
+const orderedProjects = await projectsInListOrder();
+const position = orderedProjects.findIndex(entry => entry.id === project.id);
+const previousProject = position > 0 ? orderedProjects[position - 1] : undefined;
+const nextProject = position >= 0 ? orderedProjects[position + 1] : undefined;
+
+// Structured data: the project itself and the path to it (Home › Projects › project)
+const site = Astro.site ?? Astro.url;
+const structuredData = [
+	await projectSchema(project, site, pageUrl(Astro)),
+	breadcrumbSchema(site, [
+		{ name: 'Home', path: '/' },
+		{ name: 'Projects', path: '/projects/' },
+		{ name: title, path: Astro.url.pathname },
+	]),
+];
+
+// Rendered with render() (not the raw HTML) so the Markdown's local images go through astro:assets.
+// Curly double quotes are straightened by the rehype plugin set in astro.config.mjs.
+const { Content } = await render(project);
+---
+
+{/* Search results and link previews show the project's own description and thumbnail */}
+<Layout title={title} description={description} image={thumbnailImage} ogType="article" structuredData={structuredData}>
+	<main id="main-content" tabindex="-1">
+		<article class="project-layout">
+			<div class="project-header">
+				<h1>{title}</h1>
+				{description && <p class="description">{description}</p>}
+				{role && <p class="project-role"><strong>My role:</strong>&nbsp;{role}</p>}
+			</div>
+			<div class="project-content">
+				{thumbnailImage && (
+					<Image
+						src={thumbnailImage}
+						alt={title}
+						widths={[400, 800, 1600]}
+						sizes="(max-width: 900px) 90vw, 800px"
+						loading="eager"
+						fetchpriority="high"
+					/>
+				)}
+				{link && (
+					<p>
+						<ExternalLink href={link} context={`of ${title}`}>View Project</ExternalLink>
+						{licenseUrl && (<span class="project-license"> · Code under the <ExternalLink href={licenseUrl}>{license} License</ExternalLink></span>)}
+					</p>
+				)}
+				{/* Labels, not links: there is nothing to open */}
+				{!link && privateCode && (<p><span class="missing-link broken-link"><b>Code not public ({privateCode})</b></span></p>)}
+				{!link && !privateCode && (<p><span class="missing-link broken-link"><b>Not available yet</b></span></p>)}
+				<Content />
+			</div>
+			<nav class="project-nav" aria-label="More projects">
+				{previousProject && (
+					<a class="previous" href={`/projects/${previousProject.id}/`} rel="prev">
+						<span>&larr; Previous project</span>
+						<strong>{previousProject.data.title}</strong>
+					</a>
+				)}
+				<a class="all" href="/projects/all/">All projects</a>
+				{nextProject && (
+					<a class="next" href={`/projects/${nextProject.id}/`} rel="next">
+						<span>Next project &rarr;</span>
+						<strong>{nextProject.data.title}</strong>
+					</a>
+				)}
+			</nav>
+		</article>
+	</main>
+	{/* Inside <Layout>: Astro 7 renders a script where it is written, so after </Layout> it would end up after </html> */}
+	<script>
+		// Screenshots (inside <div class="screenshots"> in a project's Markdown) and single images in the text wrapped
+		// in <div class="zoomable"> open at full size in a new tab. The page shows them scaled down to the column
+		// (800px at most), which leaves small text and details, such as a terminal in a desktop capture, too small
+		// to see; the browser's own image viewer shows them at 100% and lets the reader zoom in. The links are added
+		// here because Astro names the optimized image files only when it builds the page; without JavaScript the
+		// images stay as they are, with no hint.
+		const zoomBlocks = document.querySelectorAll('.project-content :is(.screenshots, .zoomable)');
+
+		for (const block of zoomBlocks) {
+			const hint = document.createElement('p');
+			hint.className = 'zoom-hint';
+			hint.textContent = block.querySelectorAll('img').length === 1
+				? 'Click the image to open it at full size.'
+				: 'Click a screenshot to open it at full size.';
+			block.before(hint);
+		}
+
+		for (const image of document.querySelectorAll<HTMLImageElement>('.project-content :is(.screenshots, .zoomable) img')) {
+			const link = document.createElement('a');
+			link.className = 'zoom-link';
+			link.href = image.src;
+			link.target = '_blank';
+			link.rel = 'noopener';
+			link.setAttribute('aria-label', `${image.alt} (full size, opens in a new tab)`);
+			image.replaceWith(link);
+			link.append(image);
+		}
+	</script>
+</Layout>
+
+<style>
+	.project-layout {
+		max-width: max(800px, 70%);
+		margin: 0 auto;
+
+		background-color: hsla(0, 0%, 99%, 0.5); /* Semi-transparent background */
+		border-radius: 1rem;
+
+		overflow: hidden;
+
+		backdrop-filter: blur(1px);
+	}
+
+	.project-header {
+		z-index: 500;
+		margin-bottom: 2rem;
+		padding-bottom: 1rem;
+		border-radius: 1rem;
+		/* White text: dark grey on this red gradient was ~1.4:1 */
+		color: white;
+
+		background: rgb(232, 16, 0);
+		background: -webkit-linear-gradient(left, var(--color-start-red-gradient) 0%, var(--color-end-red-gradient) 100%);
+		background: -o-linear-gradient(left, var(--color-start-red-gradient) 0%, var(--color-end-red-gradient) 100%);
+		background: linear-gradient(to right, var(--color-start-red-gradient) 0%, var(--color-end-red-gradient) 100%);
+	}
+
+	.project-header h1 {
+		margin: 0 0 0.5rem 0;
+	}
+
+	.description {
+		margin: 0;
+		font-size: 1.1rem;
+	}
+
+	/* Team projects: the author's part in the team */
+	.project-role {
+		margin: 0.5rem 0 0;
+		font-size: 1rem;
+	}
+
+	.project-content {
+		margin: 0 auto;
+		width: 90%;
+		line-height: 1.6;
+	}
+
+	/* Uppercase only on screen, so screen readers read the label as written instead of spelling it out */
+	.project-content .missing-link {
+		padding: 0.25rem 0.75rem;
+		border-radius: 5px;
+		text-transform: uppercase;
+	}
+
+	.project-content :global(h2) {
+		clear: both; /* Below any art floating beside the previous section's text */
+		margin-top: 1.5rem;
+		margin-bottom: 1rem;
+	}
+
+	.project-content :global(h3) {
+		margin-top: 1.25rem;
+		margin-bottom: 0.75rem;
+	}
+
+	.project-content :global(p) {
+		margin-bottom: 1rem;
+
+		text-align: justify;
+		text-align-last: center;
+	}
+
+	.project-content :global(p):has(img) {
+		margin-bottom: 1rem;
+
+		text-align: center;
+	}
+
+	.project-content :global(blockquote) {
+		display: inline-block;
+		margin-left: 0;
+		width: 70%;
+		color: #666;
+		background-color: #999;
+		border-left: 4px solid #ccc;
+		text-align: center;
+		font-style: italic;
+	}
+
+	.project-content :global(ul),
+	.project-content :global(ol) {
+		display: inline-block;
+		margin: 1rem 0;
+		padding: 0.5rem 2rem;
+		width: 80%;
+		background-color: hsl(0, 0%, 95%);
+		border-radius: 20px;
+	}
+
+	.project-content :global(li) {
+		padding: 0.25rem 0.75rem;
+		text-align: left;
+		text-align-last: left;
+	}
+
+	.project-content :global(li p) {
+		text-align: justify;
+		text-align-last: left;
+	}
+
+	.project-content :global(li ul),
+	.project-content :global(li ol) {
+		margin-top: 0;
+		margin-bottom: 0;
+		padding-top: 0;
+		padding-bottom: 0;
+		width: 100%;
+	}
+
+	.project-content :global(li p:has(+ ul)),
+	.project-content :global(li p:has(+ ol)) {
+		margin-top: 1rem;
+		margin-bottom: 0;
+	}
+
+	.project-content :global(#features + ul),
+	.project-content :global(#features + ol) {
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		margin: 1rem 0;
+		width: initial;
+		background-color: initial;
+		list-style: none;
+	}
+
+	.project-content :global(#features + ul li),
+	.project-content :global(#features + ol li) {
+		padding: 0.25rem 0.75rem;
+		background-color: hsl(0, 0%, 95%);
+		border-radius: 20px;
+		font-size: 0.85rem;
+	}
+
+	.project-content :global(code) {
+		display: block;
+		border-radius: 3px;
+		font-family: 'Courier New', monospace;
+	}
+
+	.project-content :global(code):not(pre *) {
+		display: initial;
+		padding: 0.0rem 0.25rem;
+		color: darkturquoise;
+		background-color: #f0f0f0;
+		font-weight: bold;
+	}
+
+	.project-content :global(code.cpp-string) {
+		color: #d14;
+	}
+
+	.project-content :global(code.cpp-preprocessor) {
+		color: #999;
+	}
+
+	.project-content :global(code.file-extension) {
+		color: black;
+	}
+
+	.project-content :global(pre) {
+		padding: 1rem;
+		border-radius: 8px;
+		overflow-x: auto;
+		text-align: left;
+		tab-size: 4;
+	}
+
+	.project-content :global(.screenshots p) {
+		/* display: grid; */
+		grid-template-columns: 1fr 1fr;
+		gap: 0.5rem;
+		justify-content: center;
+		margin: 2rem 0;
+	}
+
+	.project-content :global(img) {
+		width: min(100%, 800px);
+		height: auto;
+		border-radius: 5px;
+	}
+
+	/*
+	 * Art in the text, such as a game's logo or a character's sprite: <div class="art art-right"> (or art-left) in a
+	 * project's Markdown, right before the paragraph it goes beside. It floats beside that paragraph, and one of each
+	 * side before the same paragraph frame it; on narrow screens they sit in a centred row above it. Its width comes from the
+	 * --art-width set on the <div> (180px by default); "pixel-art" keeps the pixels of a sprite sharp when scaled up.
+	 */
+	.project-content :global(.art) {
+		width: var(--art-width, 180px);
+		max-width: 30%;
+	}
+
+	.project-content :global(.art-right) {
+		float: right;
+		margin: 0.25rem 0 1rem 1.5rem;
+	}
+
+	.project-content :global(.art-left) {
+		float: left;
+		margin: 0.25rem 1.5rem 1rem 0;
+	}
+
+	.project-content :global(.art p) {
+		margin: 0;
+	}
+
+	.project-content :global(.art img) {
+		display: block;
+		width: 100%;
+		border-radius: 0;
+	}
+
+	.project-content :global(.pixel-art img) {
+		image-rendering: pixelated;
+	}
+
+	@media (max-width: 800px) {
+		.project-content :global(:is(.art-right, .art-left)) {
+			display: inline-block;
+			float: none;
+			max-width: 45%;
+			margin: 0 0.5rem 1rem;
+			vertical-align: middle;
+		}
+	}
+
+	.project-content :global(video) {
+		width: min(100%, 1200px);
+		height: auto;
+		border-radius: 5px;
+	}
+
+	/* Screenshots and zoomable images (see the script below): each one is a link to its full-size image */
+	.project-content :global(.zoom-hint) {
+		margin-bottom: 0.5rem;
+		font-size: 0.9rem;
+		font-style: italic;
+	}
+
+	/* The hint sits right above the images it describes */
+	.project-content :global(.zoom-hint + :is(.screenshots, .zoomable) > p:first-of-type) {
+		margin-top: 0;
+	}
+
+	.project-content :global(.zoom-link) {
+		display: inline-block;
+		width: min(100%, 800px);
+		vertical-align: top;
+		border-radius: 5px;
+		cursor: zoom-in;
+	}
+
+	.project-content :global(.zoom-link img) {
+		display: block;
+		width: 100%;
+		transition: filter 0.2s ease-in-out;
+	}
+
+	.project-content :global(.zoom-link:hover img) {
+		filter: brightness(0.9);
+	}
+
+	.project-content :global(.zoom-link:focus-visible) {
+		outline: 3px solid var(--color-start-red-gradient);
+		outline-offset: 3px;
+	}
+
+	/* Phones: a little more room between consecutive paragraphs, in the header and in the text */
+	@media (max-width: 700px) {
+		.project-layout :global(p + p) {
+			padding-top: 12px;
+		}
+	}
+
+	/* Previous project, all projects and next project, at the end of the page (dead end otherwise) */
+	.project-nav {
+		display: grid;
+		grid-template-columns: 1fr auto 1fr;
+		grid-template-areas: "previous all next";
+		align-items: center;
+		gap: 1rem;
+		width: 90%;
+		margin: 2rem auto 1.5rem;
+		padding-top: 1.5rem;
+		border-top: 1px solid hsla(0, 0%, 60%, 0.5);
+	}
+
+	.project-nav a {
+		color: var(--color-links);
+		text-decoration: none;
+	}
+
+	.project-nav a:hover,
+	.project-nav a:focus-visible {
+		color: var(--color-links-hover);
+		text-decoration: underline;
+	}
+
+	/* The global `nav a:focus-visible` outline is white, made for the red header: invisible on this light panel */
+	.project-nav a:focus-visible {
+		outline: 3px solid var(--color-links);
+		outline-offset: 3px;
+	}
+
+	.project-nav .previous,
+	.project-nav .next {
+		display: flex;
+		flex-direction: column;
+		gap: 0.25rem;
+	}
+
+	.project-nav .previous {
+		grid-area: previous;
+		text-align: left;
+	}
+
+	.project-nav .all {
+		grid-area: all;
+		font-weight: bold;
+	}
+
+	.project-nav .next {
+		grid-area: next;
+		text-align: right;
+	}
+
+	.project-nav span {
+		font-size: 0.9rem;
+		color: #555;
+	}
+
+	@media (max-width: 600px) {
+		.project-nav {
+			grid-template-columns: 1fr 1fr;
+			grid-template-areas:
+				"previous next"
+				"all all";
+		}
+
+		.project-nav .all {
+			text-align: center;
+		}
+	}
+</style>

@@ -1,0 +1,43 @@
+---
+import { findSkill, nameOfSkill } from '@scripts/utils';
+
+interface Props {
+	technologies: string[];
+}
+
+const { technologies } = Astro.props;
+---
+
+<div class="technologies">
+	{technologies.map((tech: string) => (
+		<span class="tech-tag">
+			{
+				findSkill(tech)
+				? <a href={`/projects/skill/${nameOfSkill(tech)}/`}>{tech}</a>
+				: tech /* Only skills listed in src/content/skills have a page to link to */
+			}
+		</span>
+	))}
+</div>
+
+<style>
+	.technologies {
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		margin: 1rem 0;
+	}
+
+	.tech-tag {
+		background-color: hsl(0, 0%, 95%);
+		padding: 0.25rem 0.75rem;
+		border-radius: 20px;
+		font-size: 0.85rem;
+	}
+
+	.tech-tag:hover {
+		background-color: hsl(0, 0%, 100%);
+	}
+</style>

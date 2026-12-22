@@ -1,0 +1,73 @@
+# Builds the site and publishes it on GitHub Pages.
+#
+# Before the first run, in the repository's settings on GitHub:
+# - Pages → Build and deployment → Source: "GitHub Actions".
+# - Secrets and variables → Actions → Repository secrets (all optional: without one, the site leaves that part out):
+#     BIRTH_DATE   YYYY-MM-DD, for the age on the Home (src/scripts/age.ts). Only the age is published, never the date.
+#     CV_URL       public address of the CV for people (src/scripts/cv.ts)
+#     CV_ATS_URL   public address of the CV for applicant tracking systems (src/scripts/cv.ts)
+# SITE_URL is not a secret: the build reads it from .env.production.
+
+name: Deploy to GitHub Pages
+
+on:
+  # Every push to the main branch
+  push:
+    branches: [main]
+  # By hand, from the Actions tab
+  workflow_dispatch:
+  # Every day, so that the age on the Home changes on the birthday without a push.
+  # GitHub stops scheduled runs after 60 days without activity in a public repository: a push turns them back on.
+  schedule:
+    - cron: '23 4 * * *'
+
+# Only the deploy job may publish: the build job just reads the repository
+permissions:
+  contents: read
+
+# One deployment at a time. A run that starts while another one is deploying waits for it, instead of cutting it short.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          # The same major version used to develop the site (Astro 7, and so package.json, asks for 22.23.4 or later)
+          node-version: 24
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build the site
+        run: npm run build
+        env:
+          BIRTH_DATE: ${{ secrets.BIRTH_DATE }}
+          CV_URL: ${{ secrets.CV_URL }}
+          CV_ATS_URL: ${{ secrets.CV_ATS_URL }}
+
+      - name: Upload the built site
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish on GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

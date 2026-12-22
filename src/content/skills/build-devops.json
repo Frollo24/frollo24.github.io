@@ -1,0 +1,70 @@
+[
+	{
+		"name" : "CMake",
+		"image" : "cmake.png",
+		"level" : 4,
+		"project" : "Open Graphics",
+		"comment" : "Build system of Open Graphics, with the engine as a shared library and a Sandbox app, and of my Linux compositor. I also use it at work."
+	},
+	{
+		"name" : "Premake5",
+		"aliases" : ["Premake"],
+		"image" : "premake5.png",
+		"level" : 4,
+		"project" : "Luminx",
+		"comment" : "Workspaces of Luminx and Magma Engine, written in Lua. In Luminx, each of its fifteen apps is a project of its own, grouped by topic."
+	},
+	{
+		"name" : "Meson",
+		"image" : "meson.png",
+		"level" : 2,
+		"project" : "Work at Bertrandt Group",
+		"comment" : "Build system of the avionics rendering engine I upgraded at work."
+	},
+	{
+		"name" : "Git",
+		"image" : "git.png",
+		"level" : 4,
+		"project" : "All my projects on GitHub",
+		"comment" : "Version control for my personal, academic and professional projects, which I handle fluently from the command line."
+	},
+	{
+		"name" : "GitHub",
+		"image" : "github.png",
+		"level" : 3,
+		"project" : "My personal projects",
+		"comment" : "The home of my personal repositories and of this portfolio, so I know its ecosystem: repositories, GitHub Pages, and GitHub Desktop, which I use in my Unity projects."
+	},
+	{
+		"name" : "GoogleTest",
+		"aliases" : ["GTest", "GMock", "Google Test", "GoogleMock"],
+		"image" : "google.png",
+		"level" : 3,
+		"project" : "Work at Bertrandt Group",
+		"comment" : "Automated tests and mocks (GTest and GMock) for safety-critical C++ software at Bertrandt, and a test suite integrated into the CMake build at Adevex Soluciones."
+	},
+	{
+		"name" : "GitLab CI/CD",
+		"id" : "gitlab-ci",
+		"aliases" : ["GitLab Pipelines", "GitLab CI"],
+		"image" : "gitlab.png",
+		"level" : 2,
+		"project" : "Work at Bertrandt Group",
+		"comment" : "I worked with the GitLab CI/CD pipelines of the avionics rendering engine and know the GitLab ecosystem around them."
+	},
+	{
+		"name" : "SVN",
+		"aliases" : ["Subversion", "Tortoise Subversion"],
+		"image" : "svn.png",
+		"level" : 1,
+		"project" : "University curricular internship",
+		"comment" : "Version control during the curricular internship of my degree."
+	},
+	{
+		"name" : "Docker",
+		"image" : "docker.png",
+		"level" : 3,
+		"project" : "Work at Bertrandt Group",
+		"comment" : "I worked with Docker in the avionics simulation software and know its ecosystem of images and containers."
+	}
+]

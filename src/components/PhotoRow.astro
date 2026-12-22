@@ -1,0 +1,110 @@
+---
+import { Image, getImage } from 'astro:assets';
+import { getAssetImage } from '@scripts/images';
+import type { ArtPiece } from '@scripts/art';
+
+// Photographs uncropped, at their own proportions, side by side in one row and all of the same height; on phones they
+// wrap two by two. Each one opens a large version, at most 2400 px on its long side (the originals are up to 6000 px).
+interface Props {
+	items: ArtPiece[];
+}
+
+const { items } = Astro.props;
+
+const photos = await Promise.all(items.map(async ({ file, alt }) => {
+	const image = getAssetImage(file);
+	const ratio = image.width / image.height;
+	const landscape = ratio >= 1;
+	const large = await getImage({
+		src: image,
+		format: 'webp',
+		...(landscape ? { width: Math.min(image.width, 2400) } : { height: Math.min(image.height, 2400) }),
+	});
+	return { image, alt, href: large.src, ratio };
+}));
+
+// Each photo takes a share of the row's width as large as its proportions (a 3:2 photo, 1.5 shares), so all end up
+// equally tall. The sizes are that share of the row, which is about 75% of the screen on computers.
+const totalRatio = photos.reduce((sum, { ratio }) => sum + ratio, 0);
+---
+
+<ul class="photo-row">
+	{photos.map(({ image, alt, href, ratio }) => (
+		<li style={`--ratio: ${ratio}`}>
+			<a href={href}>
+				<Image
+					src={image}
+					alt={alt}
+					widths={[400, 600, 900, 1200, 1600]}
+					sizes={`(max-width: 700px) ${Math.round(100 * ratio / (ratio + 1))}vw, ${Math.round(75 * ratio / totalRatio)}vw`}
+				/>
+				<span class="sr-only"> (full size)</span>
+			</a>
+		</li>
+	))}
+</ul>
+
+<style>
+	.photo-row {
+		display: flex;
+		gap: 0.75rem;
+		width: 85%;
+		margin: 1rem auto 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.photo-row li {
+		flex: var(--ratio) 1 0;
+		min-width: 0;
+	}
+
+	.photo-row a {
+		display: block;
+		overflow: hidden;
+		border-radius: 0.5rem;
+		transition: transform 0.3s ease, box-shadow 0.3s ease;
+	}
+
+	.photo-row a:hover,
+	.photo-row a:focus-visible {
+		transform: scale(1.03);
+		box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+	}
+
+	.photo-row a:focus-visible {
+		outline: 3px solid var(--color-links);
+		outline-offset: 3px;
+	}
+
+	.photo-row img {
+		display: block;
+		width: 100%;
+		height: auto;
+		aspect-ratio: var(--ratio);
+	}
+
+	/* Phones: two photos per row, each as wide as its proportions ask */
+	@media (max-width: 700px) {
+		.photo-row {
+			flex-wrap: wrap;
+			gap: 0.5rem;
+			width: 100%;
+		}
+
+		.photo-row li {
+			flex: var(--ratio) 1 calc(var(--ratio) * 120px);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.photo-row a {
+			transition: none;
+		}
+
+		.photo-row a:hover,
+		.photo-row a:focus-visible {
+			transform: none;
+		}
+	}
+</style>

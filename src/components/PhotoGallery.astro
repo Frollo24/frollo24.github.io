@@ -1,0 +1,89 @@
+---
+import { Image, getImage } from 'astro:assets';
+import { getAssetImage } from '@scripts/images';
+
+// A row of round pictures, as on the About page, with no visible titles. Each one links to a large version of the picture.
+// Every picture has two files in src/assets/images: "<file>_cut.png" (square, shown in the circle) and
+// "<file>_full.png" (the whole picture).
+interface Props {
+	items: { file: string; alt: string }[];
+}
+
+const { items } = Astro.props;
+
+const pictures = await Promise.all(items.map(async ({ file, alt }) => {
+	const full = getAssetImage(`${file}_full.png`);
+	// The originals are up to 6000 px and 23 MB: the link opens a WebP at most 2400 px on its long side
+	const landscape = full.width >= full.height;
+	const longSide = Math.min(2400, Math.max(full.width, full.height));
+	const large = await getImage({
+		src: full,
+		format: 'webp',
+		...(landscape ? { width: Math.min(full.width, longSide) } : { height: Math.min(full.height, longSide) }),
+	});
+	return { cut: getAssetImage(`${file}_cut.png`), href: large.src, alt };
+}));
+---
+
+<ul class="photo-gallery">
+	{pictures.map(({ cut, href, alt }) => (
+		<li>
+			<a href={href}>
+				<Image src={cut} alt={alt} width={180} densities={[1, 2]} />
+				<span class="sr-only"> (full size)</span>
+			</a>
+		</li>
+	))}
+</ul>
+
+<style>
+	/*
+	 * The pictures take all the room the section has left: up to 180 px, and smaller on narrower computer windows,
+	 * so the four always fit in one row from 701 px up and each section still fits on one screen (768 px tall)
+	 */
+	.photo-gallery {
+		--photo-size: clamp(105px, calc(21vw - 50px), 180px);
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 1.5rem;
+		margin-top: 1.5rem;
+		padding: 0;
+		list-style: none;
+	}
+
+	a {
+		display: block;
+		border-radius: 50%;
+	}
+
+	a:focus-visible {
+		outline: 3px solid var(--color-links);
+		outline-offset: 4px;
+	}
+
+	img {
+		display: block;
+		width: var(--photo-size);
+		height: var(--photo-size);
+		border-radius: 50%;
+		object-fit: cover;
+		box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+		transition: transform 0.2s ease-in-out;
+	}
+
+	a:hover img {
+		transform: scale(1.05);
+	}
+
+	/* Phones: two pictures per row, as large as the screen allows */
+	@media (max-width: 700px) {
+		.photo-gallery {
+			/* Half of what is left of the screen after the margins and the gap, up to 160 px */
+			--photo-size: min(calc((100vw - 100px) / 2), 160px);
+
+			max-width: calc(2 * var(--photo-size) + 3rem); /* Room for two, never three */
+			margin-inline: auto;
+		}
+	}
+</style>

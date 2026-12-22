@@ -1,0 +1,160 @@
+---
+import SectionsLayout from '@layouts/SectionsLayout.astro';
+import Section from '@components/Section.astro';
+import ProjectCard from '@components/ProjectCard.astro';
+import ProjectGallery from '@components/ProjectGallery.astro';
+import ArtShowcase from '@components/ArtShowcase.astro';
+import type { GalleryItem } from '@components/ProjectGallery.astro';
+import HomeHero from '@components/HomeHero.astro';
+import ExternalLink from '@components/ExternalLink.astro';
+import { sortProjectsByPriority } from '@scripts/utils';
+import { experienceLabel, getBackground } from '@scripts/background';
+import { profile } from '@scripts/profile';
+import { getAge } from '@scripts/age';
+import { personSchema, websiteSchema } from '@scripts/structured-data';
+
+const sortedProjects = await sortProjectsByPriority('projects');
+
+// Structured data: the website and the person behind it
+const site = Astro.site ?? Astro.url;
+const structuredData = [websiteSchema(site), await personSchema(site)];
+
+// The Home's title is the name and the role, e.g. "Adrian Salgado Jimeno · Graphics Programmer (C++, OpenGL, Vulkan)"
+const title = `${profile.titleName} · ${profile.titleRole}`;
+const description = `${profile.name} (${profile.alias}), C++ and graphics programmer: OpenGL and Vulkan engines, CUDA and TensorRT, avionics simulation and neural rendering.`;
+
+// Same figure as the Background page, from the dates in src/content/background
+const experienceFact = experienceLabel(await getBackground('experience'));
+
+// Computed while building, from a birth date kept out of the repository (see src/scripts/age.ts)
+const age = getAge();
+
+// The images of the Welcome and "What do I do?" sections, each its own list so one can change without the other.
+// Images are paths inside src/assets/images; each links to the project with that slug.
+const welcomeImages: GalleryItem[] = [
+	{ slug: 'the-forge-pbr', image: 'thumbnails/computer-graphics/the-forge-pbr.png', alt: 'Six metallic PBR spheres, from aluminium and scratched gold to copper and bronze, on a rooftop at sunset' },
+	{ slug: 'magma', image: 'screenshots/computer-graphics/magma/vk3d-engine.png', alt: 'PBR spheres and cubes lit by point lights over a grass floor, rendered with Vulkan' },
+	{ slug: 'luminx', image: 'screenshots/computer-graphics/luminx/skybox-rendering.png', alt: 'Textured cubes and a glowing sphere in front of a skybox of mountains and sea' },
+	{ slug: 'unity-grass-shader', image: 'thumbnails/computer-graphics/unity-grass-shader.png', alt: 'A patch of dense grass with a wooden fence and floating particles' },
+	{ slug: 'blood-arrows', image: 'screenshots/videogames/blood-arrows/screenshot-1.png', alt: 'A neon city at night with the wave counter and minimap of the game' },
+	{ slug: 'guerrilla-gamedev', image: 'screenshots/videogames/guerrilla-gamedev/screenshot-2.png', alt: 'First-person view of a glowing desert under a pink sky with a ringed planet' },
+];
+
+const whatIDoImages: GalleryItem[] = [
+	{ slug: 'the-forge-pbr', image: 'thumbnails/computer-graphics/the-forge-pbr.png', alt: 'Six metallic PBR spheres, from aluminium and scratched gold to copper and bronze, on a rooftop at sunset' },
+	{ slug: 'magma', image: 'screenshots/computer-graphics/magma/vk3d-engine.png', alt: 'PBR spheres and cubes lit by point lights over a grass floor, rendered with Vulkan' },
+	{ slug: 'luminx', image: 'screenshots/computer-graphics/luminx/skybox-rendering.png', alt: 'Textured cubes and a glowing sphere in front of a skybox of mountains and sea' },
+	{ slug: 'unity-grass-shader', image: 'thumbnails/computer-graphics/unity-grass-shader.png', alt: 'A patch of dense grass with a wooden fence and floating particles' },
+	{ slug: 'blood-arrows', image: 'screenshots/videogames/blood-arrows/screenshot-1.png', alt: 'A neon city at night with the wave counter and minimap of the game' },
+	{ slug: 'guerrilla-gamedev', image: 'screenshots/videogames/guerrilla-gamedev/screenshot-2.png', alt: 'First-person view of a glowing desert under a pink sky with a ringed planet' },
+];
+
+---
+
+<SectionsLayout title={title} removeName description={description} structuredData={structuredData} cvLink>
+	<HomeHero experienceFact={experienceFact} />
+	<Section title="Welcome to My Portfolio">
+		<p>
+			Welcome to my portfolio website! Here you can find information about me, my projects, and how to contact me.
+		</p>
+		<ProjectGallery items={welcomeImages} />
+	</Section>
+	<Section title="Who am I?">
+		<p>
+			My name is Adrian, I am a {age !== undefined && `${age}-year-old `}3D rendering and videogame development enthusiast.
+			I hold a Bachelor's degree in <strong>Videogame Design and Development</strong> from Rey Juan Carlos University (Spain),
+			as well as a Master's degree in <strong>Computer Graphics, Games and Virtual Reality</strong> from the same institution.
+		</p>
+		<p>
+			I have {experienceFact} of experience in GPU computing, avionics simulation, neural rendering and extended reality.
+			I currently work as a Software Engineer at Adevex Soluciones, where I ported an <strong>AI-based radio-frequency detection pipeline to C++, CUDA and TensorRT</strong>
+			on an NVIDIA Jetson, with an <strong>average end-to-end latency of 4.61 ms</strong>. Before that, I was a <strong>Critical Safety Software Engineer</strong> at Bertrandt Group,
+			developing simulation software for avionics systems in modern C++ on Linux, where I also upgraded a <strong>rendering engine from OpenGL SC to Vulkan SC</strong>;
+			a research assistant in <strong>neural rendering</strong> at Rey Juan Carlos University; and an <strong>XR development intern</strong> at Kabel.
+			Throughout, my focus has been on C++, GPU programming and real-time graphics rather than high-level application or gameplay development.
+		</p>
+		<p>
+			My primary interests lie in <strong>low-level graphics programming</strong>, <strong>engine development</strong>, <strong>rendering</strong> and <strong>GPU computing</strong>.
+			I have experience working with OpenGL, CUDA and Vulkan, as well as some exposure to DirectX.
+			For my <strong>Bachelor's Thesis</strong>, I developed a rendering engine in OpenGL with support for <strong>physically based rendering (PBR) materials</strong>.
+			For my <strong>Master's Thesis</strong>, I worked on a <strong>neural network approach</strong> to predict <strong>global illumination</strong> in a scene.
+		</p>
+		<p>
+			You can find my experience and education on the <a href="/background/">Background</a> page, and my work on the <a href="/projects/">Projects</a> page.
+		</p>
+	</Section>
+	<Section title="What do I do?">
+		<p>I specialize in game development and computer graphics.</p>
+		<ProjectGallery items={whatIDoImages} />
+	</Section>
+	<Section title="Computer Graphics">
+		<p>
+			As mentioned earlier, my main area of interest is computer graphics. While my Bachelor's Thesis rendering engine was developed using OpenGL as the main API,
+			I have also developed some <strong>render engines using Vulkan as the main API</strong>, exploring lower-level control over the graphics pipeline.
+			Furthermore, I have <strong>experience working with Mitsuba 3</strong>, having used it as the <strong>path tracer for data generation</strong> in my Master's Thesis project.
+		</p>
+		<p>
+			Overall, I have worked with several graphics APIs and frameworks, including <strong>OpenGL</strong>, <strong>Vulkan</strong> and <strong>Mitsuba 3</strong>.
+			I am always looking for new opportunities to learn and grow as a graphics programmer,
+			deepening my understanding of rendering techniques, GPU programming, and modern graphics architectures.
+		</p>
+	</Section>
+	<Section title="Game Development">
+		<p>
+			Videogames have been a long-standing interest of mine. From an early age, I was drawn to playing games, designing characters and environments, and creating my own stories.
+			This interest, combined with a strong curiosity for technology, led me to pursue <strong>programming and game development</strong> more seriously over time.
+		</p>
+		<p>
+			I have worked on several game development projects, both individually and in small teams, mainly in academic settings.
+			Through these projects, I have gained experience with different <strong>game engines</strong> and frameworks, including <strong>Unity</strong>, <strong>Unreal Engine</strong>, and <strong>GameMaker</strong>, as well as familiarity with typical development workflows.
+		</p>
+		<p>
+			My experience covers multiple areas of game development, including <strong>programming</strong> and <strong>general project structure</strong>, although my main focus remains on <strong>graphics-related systems</strong>.
+			I am particularly interested in the technical side of game development, especially where it intersects with <strong>rendering</strong> and <strong>engine-level work</strong>.
+		</p>
+	</Section>
+	<Section title="Projects">
+		<p>Here are some of the projects I've worked on:</p>
+		<div class="projects-grid">
+			{sortedProjects.map((project) => (
+				<ProjectCard project={project} headingLevel={3} />
+			)).slice(0, 3) /* Show only the top 3 projects based on priority */ }
+		</div>
+		<a class="more-link" href="/projects/">View more Projects</a>
+	</Section>
+	<Section title="Art">
+		<p>
+			Programming is not the only way I create: I also make art, and I am at my best in two areas.
+			One is <strong>pixel art</strong>: characters, creatures, items and icons for games, drawn pixel by pixel.
+			The other is <strong>rendering materials in Blender</strong>: building a material, lighting the scene that shows it off and rendering it,
+			like the dissolve shader below or my own take on Minecraft's stained glass in its sixteen colours. Building materials in Blender is also the artist's side of the <strong>PBR materials</strong> I implement in my engines.
+		</p>
+		<ArtShowcase />
+		<a class="more-link" href="/art/">View more Art</a>
+	</Section>
+	<Section title="Where can you find me?">
+		<p>
+			I don't use social media much: I mostly keep it for talking with close friends, although I plan to be more active once I start releasing
+			my own indie games. In the meantime, if you want to contact me, you can send me a message via <ExternalLink href={profile.links.linkedin}>LinkedIn</ExternalLink>,
+			or you can use the <a href="/contact/">contact</a> page.
+		</p>
+	</Section>
+</SectionsLayout>
+
+<style>
+	/* The cards have a fixed size: they wrap onto as many rows as needed, centred.
+	   Full width of the section (which has its own padding) so three fit in a row on desktop. */
+	.projects-grid {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 2rem;
+		margin: 1.5rem auto 0;
+		width: 100%;
+	}
+
+	.more-link {
+		display: inline-block;
+		margin-top: 1rem;
+	}
+</style>

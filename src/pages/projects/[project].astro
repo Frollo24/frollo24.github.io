@@ -1,0 +1,19 @@
+---
+import { getCollection } from 'astro:content';
+
+import ProjectLayout from '@layouts/ProjectLayout.astro';
+
+// Projects with `status: hidden` get no page (the lists in utils.ts skip them too)
+export async function getStaticPaths() {
+	const projects = await getCollection('projects', project => project.data.status !== 'hidden');
+
+	return projects.map(project => ({
+		params: { project: project.id },
+		props: { project }
+	}));
+}
+
+const { project } = Astro.props;
+---
+
+<ProjectLayout project={project} />

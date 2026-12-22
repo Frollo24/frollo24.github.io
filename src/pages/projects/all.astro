@@ -1,0 +1,405 @@
+---
+import { projectsInListOrder, sortProjectsByPriority } from '@scripts/utils';
+import { profile } from '@scripts/profile';
+import { pageUrl, projectListSchema } from '@scripts/structured-data';
+
+import Layout from '@layouts/Layout.astro';
+import ProjectArticle from '@components/ProjectArticle.astro';
+import ArchivedProjectCard from '@components/ArchivedProjectCard.astro';
+
+const sortedProjectsComputerGraphics = await sortProjectsByPriority('projectsComputerGraphics');
+const sortedProjectVideogames = await sortProjectsByPriority('projectsVideogames');
+const sortedProjectsOther = await sortProjectsByPriority('projectsOther');
+const isArchived = (project: any) => project.data.status === 'archived';
+
+// The active projects of each area, in this order; an area with none left is not shown
+const categories = [
+	{ id: 'computer-graphics', title: 'Computer Graphics', projects: sortedProjectsComputerGraphics.filter(project => !isArchived(project)) },
+	{ id: 'videogames', title: 'Videogames', projects: sortedProjectVideogames.filter(project => !isArchived(project)) },
+	{ id: 'other-projects', title: 'Other Projects', projects: sortedProjectsOther.filter(project => !isArchived(project)) },
+].filter(category => category.projects.length > 0);
+
+const archivedProjects = [...sortedProjectsComputerGraphics, ...sortedProjectVideogames, ...sortedProjectsOther]
+.filter(isArchived)
+.sort((a, b) =>
+	(b.data.priority || 0) - (a.data.priority || 0)
+);
+
+const projectCount = (count: number) => `${count} ${count === 1 ? 'project' : 'projects'}`;
+
+const description = `Every project by ${profile.name}: rendering engines, graphics experiments, team games, a Linux compositor and XR prototypes, plus archived early work.`;
+
+// Structured data: every project on the page, in the order shown
+const listedProjects = await projectsInListOrder();
+const structuredData = [projectListSchema(Astro.site ?? Astro.url, pageUrl(Astro), 'All Projects', listedProjects)];
+---
+
+<Layout title="All Projects" description={description} structuredData={structuredData}>
+	<main id="main-content" tabindex="-1">
+		<div class="all-header">
+			<h1>All Projects</h1>
+			<p class="all-intro">Every project on this site, grouped by area, with my archived early work at the end.</p>
+			{/* Shortcuts to each area, with how many projects it has */}
+			<nav class="category-nav" aria-label="Project areas">
+				<ul>
+					{categories.map(category => (
+						<li>
+							<a href={`#${category.id}`}>
+								{category.title}
+								<span class="category-nav-count"><span class="sr-only">(</span>{category.projects.length}<span class="sr-only"> {category.projects.length === 1 ? 'project' : 'projects'})</span></span>
+							</a>
+						</li>
+					))}
+					{archivedProjects.length > 0 && (
+						<li>
+							<a href="#archived-projects" class="category-nav-archived">
+								Archived
+								<span class="category-nav-count"><span class="sr-only">(</span>{archivedProjects.length}<span class="sr-only"> {archivedProjects.length === 1 ? 'project' : 'projects'})</span></span>
+							</a>
+						</li>
+					)}
+				</ul>
+			</nav>
+		</div>
+
+		{/* Each area opens with a red band (number, title and count), so the change from one to the next is clear.
+		   The cards alternate the side of their image within each area (ProjectArticle) */}
+		{categories.map((category, index) => (
+			<section class="category" id={category.id} aria-labelledby={`${category.id}-title`}>
+				<div class="category-header">
+					<span class="category-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+					<h2 id={`${category.id}-title`}>{category.title}</h2>
+					<span class="category-count">{projectCount(category.projects.length)}</span>
+				</div>
+				<div class="projects-grid">
+					{category.projects.map(project => (
+						<ProjectArticle project={project} />
+					))}
+				</div>
+			</section>
+		))}
+
+		{archivedProjects.length > 0 && (
+			<section class="archive" id="archived-projects" aria-labelledby="archived-projects-title">
+				<div class="archive-header">
+					<p class="archive-eyebrow">From the vault</p>
+					<h2 id="archived-projects-title">Archived Projects</h2>
+					<span class="category-count">{projectCount(archivedProjects.length)}</span>
+					<p class="archive-intro">
+						Older academic and personal work that is no longer maintained.
+						I keep it here as a record of where I started and how my work has evolved.
+					</p>
+				</div>
+				<div class="archive-grid">
+					{archivedProjects.map((project) => (
+						<ArchivedProjectCard project={project} />
+					))}
+				</div>
+			</section>
+		)}
+	</main>
+</Layout>
+
+<style>
+	/* Same width for the header panel, the area bands, the cards and the archive */
+	.all-header,
+	.category-header,
+	.projects-grid,
+	.archive {
+		max-width: max(400px, 85%);
+		margin-inline: auto;
+	}
+
+	/* Links to an area stop below the sticky site header */
+	.category,
+	.archive {
+		scroll-margin-top: calc(var(--desktop-header-height) + 1rem);
+	}
+
+	@media (max-width: 850px) {
+		.category,
+		.archive {
+			scroll-margin-top: calc(var(--mobile-header-height) + 0.75rem);
+		}
+	}
+
+	/* Page header: title, one line about the page and the shortcuts to each area */
+	.all-header {
+		margin-top: 1rem;
+		padding: 1.75rem clamp(1rem, 3vw, 2rem) 1.5rem;
+		background-color: hsla(0, 0%, 96%, 0.8);
+		border: 1px solid hsla(0, 0%, 82%, 0.75);
+		border-radius: 12px;
+		backdrop-filter: blur(5px);
+	}
+
+	.all-header h1 {
+		margin: 0;
+		font-size: clamp(2.25rem, 5vw, 3.25rem);
+		line-height: 1.1;
+	}
+
+	.all-intro {
+		max-width: 72ch;
+		margin: 0.6rem auto 1.25rem;
+		color: #555;
+		font-size: 1.1rem;
+		line-height: 1.4;
+		text-align: justify;
+		text-align-last: center;
+	}
+
+	/* The global `nav` rules are made for the red site header (white links, white hover background and outline):
+	   these undo them for this light panel */
+	.category-nav ul {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 0.6rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.category-nav li,
+	.category-nav li:hover {
+		display: block;
+		background: none;
+		font-size: 1rem;
+		font-weight: 600;
+	}
+
+	.category-nav li > a,
+	.category-nav li > a:visited {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		padding: 0.4rem 0.45rem 0.4rem 1rem;
+		color: var(--color-links);
+		background-color: white;
+		border: 1px solid hsla(0, 0%, 70%, 0.8);
+		border-radius: 999px;
+		transition: background-color 0.15s ease-in-out, color 0.15s ease-in-out, border-color 0.15s ease-in-out;
+	}
+
+	.category-nav li > a:hover {
+		color: white;
+		background-color: var(--color-links-hover);
+		border-color: var(--color-links-hover);
+	}
+
+	.category-nav li > a:focus-visible {
+		outline: 3px solid var(--color-links);
+		outline-offset: 3px;
+	}
+
+	.category-nav-count {
+		min-width: 1.75em;
+		padding: 0.1rem 0.45rem;
+		color: #7a0000;
+		background-color: hsl(0, 70%, 94%);
+		border-radius: 999px;
+		font-size: 0.85rem;
+		font-variant-numeric: tabular-nums;
+	}
+
+	/* The archive's shortcut is grey, and fills with the dark tone of its panel */
+	.category-nav li > a.category-nav-archived,
+	.category-nav li > a.category-nav-archived:visited {
+		color: #555;
+	}
+
+	.category-nav li > a.category-nav-archived:hover {
+		color: white;
+		background-color: hsl(220, 10%, 15%);
+		border-color: hsl(220, 10%, 15%);
+	}
+
+	.category-nav-archived .category-nav-count {
+		color: #444;
+		background-color: hsl(0, 0%, 90%);
+	}
+
+	/* Areas: clear space between them and a red band at the start of each */
+	.category {
+		margin-top: 3.5rem;
+	}
+
+	.all-header + .category {
+		margin-top: 2rem;
+	}
+
+	.category-header {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.5rem 1.25rem;
+		margin-bottom: 1.5rem;
+		padding: 0.9rem clamp(1rem, 3vw, 2rem);
+		color: white; /* 8.9:1 and 4.7:1 on the two ends of the gradient */
+		background: linear-gradient(to right, var(--color-start-red-gradient), var(--color-end-red-gradient));
+		border-radius: 10px;
+		box-shadow: 0 10px 24px hsla(355, 100%, 25%, 0.25);
+		text-align: left;
+	}
+
+	.category-index {
+		font-size: clamp(2rem, 4vw, 3rem);
+		font-weight: 800;
+		line-height: 1;
+		color: hsla(0, 0%, 100%, 0.6);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.category-header h2 {
+		flex: 1 1 auto;
+		min-width: 0;
+		margin: 0;
+		padding-left: 1.25rem;
+		border-left: 2px solid hsla(0, 0%, 100%, 0.45);
+		color: white;
+		font-size: clamp(1.75rem, 3.2vw, 2.4rem); /* Always above the 24px of the project titles */
+		line-height: 1.15;
+	}
+
+	.category-count {
+		padding: 0.3rem 0.85rem;
+		border: 1px solid hsla(0, 0%, 100%, 0.7);
+		border-radius: 999px;
+		font-size: 0.9rem;
+		font-weight: 600;
+		white-space: nowrap;
+	}
+
+	.projects-grid {
+		display: flex;
+		flex-direction: column;
+		gap: 1.5rem;
+	}
+
+	/* Archived projects: a dark "vault" panel that sets them apart from the active ones */
+	.archive {
+		position: relative;
+		margin-top: 3.5rem;
+		margin-bottom: 2rem;
+		padding: 2.5rem clamp(1rem, 3vw, 2.5rem) 2.5rem;
+		overflow: hidden;
+		color: hsl(0, 0%, 92%);
+		background:
+			repeating-linear-gradient(135deg, transparent 0 14px, hsla(0, 0%, 100%, 0.025) 14px 28px),
+			linear-gradient(180deg, hsla(220, 10%, 15%, 0.9), hsla(220, 12%, 10%, 0.94));
+		border-radius: 12px;
+		box-shadow: 0 16px 40px rgba(0, 0, 0, 0.25);
+		backdrop-filter: blur(6px);
+	}
+
+	/* Red strip along the top, echoing the site header */
+	.archive::before {
+		content: '';
+		position: absolute;
+		top: 0;
+		left: 0;
+		right: 0;
+		height: 5px;
+		background: linear-gradient(to right, var(--color-start-red-gradient), var(--color-end-red-gradient));
+	}
+
+	.archive p {
+		margin: 0 auto;
+		text-align: center;
+	}
+
+	.archive-header {
+		margin-bottom: 2rem;
+	}
+
+	.archive-eyebrow {
+		line-height: 1.3;
+		color: hsl(5, 100%, 66%);
+		font-size: 0.8rem;
+		font-weight: 700;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+	}
+
+	.archive h2 {
+		margin: 0.3rem 0 0.75rem;
+		color: white;
+		font-size: clamp(1.6rem, 4vw, 2.25rem);
+	}
+
+	/* The same count as the area bands, white on the dark panel */
+	.archive .category-count {
+		display: inline-block;
+		margin-bottom: 1rem;
+	}
+
+	.archive .archive-intro {
+		max-width: 60ch;
+		color: hsl(0, 0%, 75%);
+		font-size: 1rem;
+		line-height: 1.55;
+	}
+
+	/* Flex rather than grid, so that a last row with fewer cards is centred too */
+	.archive-grid {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 1.5rem;
+	}
+
+	/* Between 300 and 360px wide, like the grid columns they replace */
+	.archive-grid > :global(*) {
+		flex: 1 1 300px;
+		max-width: 360px;
+	}
+
+	@media (max-width: 700px) {
+		.all-header,
+		.category-header,
+		.projects-grid,
+		.archive {
+			max-width: 95%;
+		}
+
+		.category {
+			margin-top: 2.75rem;
+		}
+
+		.archive {
+			margin-top: 2.75rem;
+		}
+	}
+
+	/* Phones: the number on the left, beside the title and the count, which go one above the other */
+	@media (max-width: 600px) {
+		.category-header {
+			display: grid;
+			grid-template-columns: auto 1fr;
+			grid-template-areas:
+				"index title"
+				"index count";
+			gap: 0.4rem 0.9rem;
+		}
+
+		.category-index {
+			grid-area: index;
+			align-self: center;
+			font-size: 2.25rem;
+		}
+
+		.category-header h2 {
+			grid-area: title;
+			padding-left: 0.9rem;
+			font-size: 1.6rem;
+		}
+
+		.category-count {
+			grid-area: count;
+			justify-self: start;
+			margin-left: calc(0.9rem + 2px); /* Lined up with the title, after the white rule */
+			font-size: 0.85rem;
+		}
+	}
+</style>

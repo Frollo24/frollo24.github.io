@@ -1,0 +1,11 @@
+# Dependencies and build output
+node_modules/
+dist/
+.astro/
+
+# Private settings, such as BIRTH_DATE: never commit them
+.env.local
+.env.*.local
+
+# Private files, such as the CVs (see src/scripts/cv.ts), the hidden projects and the evaluation log: never commit them
+private/

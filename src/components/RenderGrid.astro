@@ -1,0 +1,117 @@
+---
+import { Image, getImage } from 'astro:assets';
+import { getAssetImage } from '@scripts/images';
+import type { ArtRender } from '@scripts/art';
+
+// A grid of renders in frames of the same shape (16:9 unless --frame-ratio says otherwise). A render with a `crop` is
+// enlarged inside its frame around one point, so a small object in the middle of a large render fills the frame.
+// Each frame can open the whole render, at most 1920 px wide.
+interface Props {
+	items: ArtRender[];
+	// Columns on wide screens; phones always get two
+	columns?: number;
+	// Width of each image (the whole render, enlarged), for the browser to pick a file
+	sizes: string;
+	// Each frame opens the whole render
+	linked?: boolean;
+	// The colour or name of each render, in a corner of its frame
+	labels?: boolean;
+	// A preview inside a link that has its own caption: the images have no description of their own
+	decorative?: boolean;
+}
+
+const { items, columns = 4, sizes, linked = true, labels = true, decorative = false } = Astro.props;
+
+const renders = await Promise.all(items.map(async (item) => {
+	const image = getAssetImage(item.file);
+	const full = linked ? (await getImage({ src: image, width: Math.min(image.width, 1920), format: 'webp' })).src : undefined;
+	const { zoom, x, y } = item.crop ?? { zoom: 1, x: 0.5, y: 0.5 };
+	return { ...item, image, full, style: `--zoom: ${zoom}; --focus-x: ${x * 100}%; --focus-y: ${y * 100}%` };
+}));
+
+const Frame = linked ? 'a' : 'div';
+---
+
+<ul class="render-grid" style={`--columns: ${columns}`}>
+	{renders.map(({ image, alt, label, full, style }) => (
+		<li>
+			<Frame class="render-frame" href={full} style={style}>
+				<Image src={image} alt={decorative ? '' : alt} widths={[480, 960, 1440, 1920]} sizes={sizes} />
+				{labels && <span class="render-label" aria-hidden="true">{label}</span>}
+				{linked && <span class="sr-only"> (full size)</span>}
+			</Frame>
+		</li>
+	))}
+</ul>
+
+<style>
+	.render-grid {
+		display: grid;
+		grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+		gap: var(--render-gap, 0.5rem);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.render-frame {
+		position: relative;
+		display: block;
+		aspect-ratio: var(--frame-ratio, 16 / 9);
+		overflow: hidden;
+		border-radius: var(--frame-radius, 0.5rem);
+		background-color: #d9d9d9;
+		color: inherit;
+		text-decoration: none;
+	}
+
+	a.render-frame:focus-visible {
+		outline: 3px solid var(--color-links);
+		outline-offset: 3px;
+	}
+
+	/* The render, enlarged by --zoom, with its point (--focus-x, --focus-y) in the middle of the frame */
+	.render-frame img {
+		position: absolute;
+		top: 50%;
+		left: 50%;
+		width: calc(var(--zoom) * 100%);
+		max-width: none;
+		height: auto;
+		transform: translate(calc(-1 * var(--focus-x)), calc(-1 * var(--focus-y)));
+		transform-origin: var(--focus-x) var(--focus-y);
+		transition: transform 0.3s ease;
+	}
+
+	a.render-frame:hover img,
+	a.render-frame:focus-visible img {
+		transform: translate(calc(-1 * var(--focus-x)), calc(-1 * var(--focus-y))) scale(1.06);
+	}
+
+	.render-label {
+		position: absolute;
+		left: 0.4rem;
+		bottom: 0.4rem;
+		padding: 0.05rem 0.45rem;
+		font-size: 0.8rem;
+		background-color: hsla(0, 0%, 100%, 0.85);
+		border-radius: 0.3rem;
+	}
+
+	@media (max-width: 700px) {
+		.render-grid {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.render-frame img {
+			transition: none;
+		}
+
+		a.render-frame:hover img,
+		a.render-frame:focus-visible img {
+			transform: translate(calc(-1 * var(--focus-x)), calc(-1 * var(--focus-y)));
+		}
+	}
+</style>

@@ -1,0 +1,54 @@
+[
+	{
+		"name" : "Unity",
+		"image" : "unity.png",
+		"level" : 5,
+		"project" : "Blood Arrows",
+		"comment" : "Gameplay scripts that follow Unity's best practices, such as a state-machine character controller with physics-based ground and flight movement."
+	},
+	{
+		"name" : "Pygame",
+		"image" : "pygame.png",
+		"level" : 4,
+		"project" : "Pygame Platformer",
+		"comment" : "A platformer I made while teaching programming to a student online."
+	},
+	{
+		"name" : "Unreal Engine",
+		"id" : "unreal-engine",
+		"image" : "unreal.png",
+		"level" : 3,
+		"project" : "Golding Over It",
+		"comment" : "A small game inspired by \"Getting Over It\", made with Unreal Engine 4 Blueprints."
+	},
+	{
+		"name" : "GameMaker",
+		"image" : "gamemaker.png",
+		"level" : 3,
+		"project" : "Square's Job",
+		"comment" : "The first game I've made with a proper game engine. A game based on the plot of Ocean's Eleven."
+	},
+	{
+		"name" : "Phaser3",
+		"image" : "phaser3.png",
+		"level" : 2,
+		"project" : "Unpublished browser game",
+		"comment" : "A browser game in JavaScript with Phaser 3, not published yet."
+	},
+	{
+		"name" : "GenesisIG",
+		"image" : "genesisig.png",
+		"level" : 3,
+		"project" : "Work at Bertrandt Group",
+		"comment" : "Real-time visualization system (image generator) I worked with in avionics simulation."
+	},
+	{
+		"name" : "VBS BlueIG",
+		"id" : "vbs-blueig",
+		"aliases" : ["VBS Blue IG"],
+		"image" : "blueig.png",
+		"level" : 3,
+		"project" : "Work at Bertrandt Group",
+		"comment" : "Real-time visualization system (image generator) I worked with in avionics simulation."
+	}
+]

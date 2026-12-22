@@ -1,0 +1,61 @@
+---
+import { Image, getImage } from 'astro:assets';
+import { getAssetImage } from '@scripts/images';
+import type { ArtRender } from '@scripts/art';
+
+// One whole render, uncropped, for a section about a single material or scene. It opens at full size, at most 1920 px wide.
+interface Props {
+	render: ArtRender;
+}
+
+const { render } = Astro.props;
+
+const image = getAssetImage(render.file);
+const full = await getImage({ src: image, width: Math.min(image.width, 1920), format: 'webp' });
+---
+
+<a class="render-image" href={full.src} style={`--ratio: ${image.width / image.height}`}>
+	<Image src={image} alt={render.alt} widths={[640, 960, 1280, 1920]} sizes="(max-width: 700px) 100vw, 70vw" />
+	<span class="sr-only"> (full size)</span>
+</a>
+
+<style>
+	/* On computers, no wider than lets the render fit on the screen with the section's title and text (--ratio is its width / height) */
+	.render-image {
+		display: block;
+		width: min(85%, calc((100vh - 440px) * var(--ratio)));
+		min-width: min(85%, 480px);
+		margin: 1rem auto 0;
+		overflow: hidden;
+		border-radius: 0.5rem;
+		transition: box-shadow 0.3s ease;
+	}
+
+	.render-image:hover,
+	.render-image:focus-visible {
+		box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+	}
+
+	.render-image:focus-visible {
+		outline: 3px solid var(--color-links);
+		outline-offset: 3px;
+	}
+
+	.render-image img {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+
+	@media (max-width: 700px) {
+		.render-image {
+			width: 100%;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.render-image {
+			transition: none;
+		}
+	}
+</style>

@@ -1,0 +1,42 @@
+---
+interface Props {
+	title: string;
+	// 1 for the page's title (its only h1), 2 for the rest of the sections (default)
+	level?: 1 | 2;
+	// Anchor for links to this section, e.g. "blender" for /art/#blender
+	id?: string;
+}
+
+const { title, level = 2, id } = Astro.props;
+const Heading = level === 1 ? 'h1' : 'h2';
+---
+
+<section class="content" id={id}>
+	<div class="section-wrapper">
+		<Heading>{title}</Heading>
+		<slot />
+	</div>
+</section>
+
+<style>
+	.content {
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		max-width: max(800px, 85%);
+		padding: 2rem;
+		background-color: hsla(0, 0%, 99%, 0.5); /* Semi-transparent background */
+		border-radius: 1rem;
+		backdrop-filter: blur(1px);
+	}
+
+	.content :is(h1, h2) {
+		margin-top: 0;
+	}
+
+	@media (max-width: 600px) {
+		.content {
+			padding: 1.5rem 0.75rem;
+		}
+	}
+</style>

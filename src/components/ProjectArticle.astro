@@ -1,0 +1,223 @@
+---
+import { Image } from 'astro:assets';
+import { getAssetImage } from '@scripts/images';
+import TechnologiesList from './TechnologiesList.astro';
+
+interface Props {
+	project: any;
+}
+
+const { project } = Astro.props;
+const { title, description, body, ...rest } = project.data;
+const path = rest.slug;
+---
+
+<article class="project-article">
+	{rest.thumbnail && (
+		<div class="project-figure">
+			<figure>
+				<a href={`/projects/${path}/`} class="project-image-link">
+					{/* 45% of the row on wide screens, the full width below 1100px */}
+					<Image
+						src={getAssetImage(rest.thumbnail)}
+						alt={`${title} screenshot`}
+						widths={[480, 960, 1440]}
+						sizes="(min-width: 1100px) 40vw, 90vw"
+					/>
+				</a>
+				{/* The year on the top edge of the picture; screen readers get it from the text below */}
+				{rest.year && <span class="project-year-badge" aria-hidden="true">{rest.year}</span>}
+			</figure>
+		</div>
+	)}
+	<div class="project-content">
+		{/* h3: the cards sit under the area headings (h2) of All Projects */}
+		<h3>
+			<a href={`/projects/${path}/`}>
+				{title}
+			</a>
+		</h3>
+		<p>{description}</p>
+		{rest.year && <p class:list={['year', { 'sr-only': rest.thumbnail }]}>Year: {rest.year}</p>}
+		{rest.technologies && <TechnologiesList technologies={rest.technologies} />}
+		{/* The hidden words tell the "Read More" links apart in a screen reader's list of links (A6) */}
+		<a href={`/projects/${path}/`} class="read-more">
+			Read More<span class="sr-only"> about {title}</span><span class="read-more-arrow" aria-hidden="true">→</span>
+		</a>
+	</div>
+</article>
+
+<style>
+	.project-article {
+		border: 1px solid hsla(0, 0%, 82%, 0.75);
+		background-color: hsla(0, 0%, 90%, 0.75);
+		backdrop-filter: blur(5px);
+		padding: 1.5rem;
+		border-radius: 8px;
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+		align-items: center;
+		transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+	}
+
+	/* The card lifts a little and its border turns red while the pointer or the keyboard is on it */
+	.project-article:hover,
+	.project-article:focus-within {
+		border-color: hsla(355, 80%, 45%, 0.55);
+		box-shadow: 0 12px 28px hsla(0, 0%, 0%, 0.14);
+		transform: translateY(-2px);
+	}
+
+	.project-content {
+		flex-grow: 1;
+	}
+
+	.project-figure {
+		width: clamp(50px, 100vw, 90%);
+		flex-shrink: 0;
+		margin-bottom: 1rem;
+	}
+
+	.project-figure figure {
+		position: relative;
+	}
+
+	.project-image-link {
+		display: block;
+		overflow: hidden;
+		border-radius: 6px;
+		box-shadow: 0 6px 16px hsla(0, 0%, 0%, 0.18);
+	}
+
+	.project-figure img {
+		display: block;
+		width: 100%;
+		height: auto;
+		object-fit: cover;
+		transition: transform 0.4s ease;
+	}
+
+	.project-article:hover .project-figure img,
+	.project-article:focus-within .project-figure img {
+		transform: scale(1.03);
+	}
+
+	/* A tab on the top edge of the picture, so it hides nothing of the game's HUD in the corner.
+	   White on the red gradient of the area bands: 8.9:1 and 4.7:1 */
+	.project-year-badge {
+		position: absolute;
+		top: -0.7rem;
+		left: 1rem;
+		padding: 0.2rem 0.65rem;
+		color: white;
+		background: linear-gradient(to right, var(--color-start-red-gradient), var(--color-end-red-gradient));
+		border-radius: 999px;
+		box-shadow: 0 2px 8px hsla(0, 0%, 0%, 0.3);
+		font-size: 0.85rem;
+		font-weight: 700;
+		letter-spacing: 0.04em;
+		font-variant-numeric: tabular-nums;
+		pointer-events: none;
+	}
+
+	@media (min-width: 1100px) {
+		.project-article {
+			flex-direction: row;
+			justify-content: space-between;
+		}
+
+		.project-article:nth-child(even) {
+			flex-direction: row-reverse;
+		}
+
+		.project-content {
+			margin: 0 2rem;
+		}
+
+		.project-figure {
+			width: 45%;
+			margin: 0 1rem;
+		}
+	}
+
+	.project-article h3 {
+		margin-top: 0;
+		font-size: 1.5em;
+	}
+
+	/* Phones: a step smaller, below the area headings of All Projects (1.6rem) */
+	@media (max-width: 600px) {
+		.project-article h3 {
+			font-size: 1.3em;
+		}
+	}
+
+	.project-article p {
+		color: #555;
+		text-align: justify;
+		text-align-last: center;
+	}
+
+	.project-article a {
+		text-decoration: none;
+	}
+
+	.year {
+		color: #666;
+		font-size: 0.9rem;
+		margin: 0.5rem 0;
+	}
+
+	/* Phones: a little more room above the year, below the description */
+	@media (max-width: 700px) {
+		.year {
+			padding-top: 12px;
+		}
+	}
+
+	/* "Read More" as an outlined button that fills with red on hover */
+	.read-more,
+	.read-more:visited {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		margin-top: 0.25rem;
+		padding: 0.4rem 1rem;
+		color: var(--color-links);
+		border: 1px solid currentColor;
+		border-radius: 999px;
+		font-weight: 600;
+		transition: background-color 0.15s ease-in-out, color 0.15s ease-in-out, border-color 0.15s ease-in-out;
+	}
+
+	.read-more:hover {
+		color: white;
+		background-color: var(--color-links-hover);
+		border-color: var(--color-links-hover);
+	}
+
+	.read-more-arrow {
+		transition: transform 0.15s ease-in-out;
+	}
+
+	.read-more:hover .read-more-arrow {
+		transform: translateX(3px);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.project-article,
+		.project-figure img,
+		.read-more-arrow {
+			transition: none;
+		}
+
+		.project-article:hover,
+		.project-article:focus-within,
+		.project-article:hover .project-figure img,
+		.project-article:focus-within .project-figure img,
+		.read-more:hover .read-more-arrow {
+			transform: none;
+		}
+	}
+</style>

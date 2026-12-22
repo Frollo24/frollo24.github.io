@@ -1,0 +1,256 @@
+---
+import { getCollection, render } from 'astro:content';
+
+import TechnologiesList from '@components/TechnologiesList.astro';
+import ExternalLink from '@components/ExternalLink.astro';
+import { formatBackgroundDate, type BackgroundEntry } from '@scripts/background';
+
+interface Props {
+	entry: BackgroundEntry;
+}
+
+const { entry } = Astro.props;
+const { title, organization, location, type, start, end, gpa, summary, highlights, technologies, projects, link } = entry.data;
+
+const headingId = `entry-${entry.id.replace(/[^a-z0-9-]/gi, '-')}`;
+const startLabel = formatBackgroundDate(start);
+const endLabel = formatBackgroundDate(end);
+
+// Optional long-form text written below the frontmatter
+const hasBody = Boolean(entry.body?.trim());
+const { Content } = await render(entry);
+
+// Keep the order given in the frontmatter and skip hidden projects, which have no page of their own
+const relatedProjects = projects?.length
+	? (await getCollection('projects', project => projects.includes(project.data.slug) && project.data.status !== 'hidden'))
+		.sort((a, b) => projects.indexOf(a.data.slug) - projects.indexOf(b.data.slug))
+	: [];
+---
+
+<li class="timeline-item">
+	<article class="entry" aria-labelledby={headingId}>
+		<header>
+			<div class="entry-meta">
+				{type && <span class="entry-type">{type}</span>}
+				{end === 'present' && <span class="entry-current">Current</span>}
+				<span class="entry-period">
+					<time datetime={start}>{startLabel}</time>
+					{endLabel && (
+						<>
+							<span aria-hidden="true"> – </span><span class="sr-only"> to </span>
+							{end === 'present' ? <span>{endLabel}</span> : <time datetime={end}>{endLabel}</time>}
+						</>
+					)}
+				</span>
+			</div>
+			<h3 id={headingId}>{title}</h3>
+			{(organization || location) && (
+				<p class="entry-org">
+					{organization}
+					{organization && location && <span aria-hidden="true"> · </span>}
+					{location && <span class="entry-location">{location}</span>}
+				</p>
+			)}
+			{gpa && (
+				<p class="entry-gpa"><span class="entry-gpa-label">GPA:</span> {gpa}</p>
+			)}
+		</header>
+
+		<p class="entry-summary">{summary}</p>
+
+		{highlights && (
+			<ul class="entry-highlights">
+				{highlights.map((highlight) => <li>{highlight}</li>)}
+			</ul>
+		)}
+
+		{hasBody && <div class="entry-body"><Content /></div>}
+
+		{(technologies || relatedProjects.length > 0 || link) && (
+			<footer class="entry-footer">
+				{technologies && <TechnologiesList technologies={technologies} />}
+				{relatedProjects.length > 0 && (
+					<p class="entry-projects">
+						<span class="entry-projects-label">Related projects:</span>
+						{relatedProjects.map((project, index) => (
+							<>
+								<a href={`/projects/${project.data.slug}/`}>{project.data.title}</a>{index < relatedProjects.length - 1 && ', '}
+							</>
+						))}
+					</p>
+				)}
+				{link && (
+					<p class="entry-projects">
+						<ExternalLink href={link} context={`of ${organization ?? title}`}>Website</ExternalLink>
+					</p>
+				)}
+			</footer>
+		)}
+	</article>
+</li>
+
+<style>
+	/* Cards stacked newest first, without a side rail: the dates on each card give the order */
+	.timeline-item {
+		list-style: none;
+	}
+
+	.entry {
+		padding: 1.5rem 1.75rem;
+		background-color: hsla(0, 0%, 99%, 0.78);
+		border: 1px solid hsla(0, 0%, 82%, 0.75);
+		border-radius: 8px;
+		text-align: left;
+		box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06);
+		backdrop-filter: blur(6px);
+		transition: box-shadow 0.3s ease, transform 0.3s ease;
+	}
+
+	.entry:hover {
+		box-shadow: 0 10px 24px rgba(0, 0, 0, 0.1);
+		transform: translateY(-2px);
+	}
+
+	.entry p {
+		font-size: 1rem;
+		line-height: 1.55;
+		text-align: left;
+	}
+
+	.entry-meta {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.5rem 0.75rem;
+		margin-bottom: 0.6rem;
+	}
+
+	.entry-type {
+		padding: 0.2rem 0.65rem;
+		color: white;
+		background: linear-gradient(to right, var(--color-start-red-gradient), var(--color-end-red-gradient));
+		border-radius: 999px;
+		font-size: 0.75rem;
+		font-weight: 600;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+	}
+
+	/* Ongoing role: outlined, so it reads apart from the solid type badge */
+	.entry-current {
+		padding: 0.1rem 0.6rem;
+		color: var(--color-start-red-gradient);
+		background-color: white;
+		border: 2px solid var(--color-end-red-gradient);
+		border-radius: 999px;
+		font-size: 0.75rem;
+		font-weight: 700;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+	}
+
+	.entry .entry-gpa {
+		margin-top: 0.2rem;
+		color: #3d3d3d;
+		font-size: 0.95rem;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.entry-gpa-label {
+		font-weight: 600;
+	}
+
+	.entry-period {
+		color: #4d4d4d;
+		font-size: 0.95rem;
+		font-weight: 500;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.entry h3 {
+		color: #222;
+		font-size: clamp(1.15rem, 2.2vw, 1.45rem);
+		line-height: 1.25;
+	}
+
+	.entry .entry-org {
+		margin-top: 0.3rem;
+		color: #3d3d3d;
+		font-weight: 600;
+	}
+
+	.entry-location {
+		color: #555;
+		font-weight: 400;
+	}
+
+	.entry .entry-summary {
+		margin-top: 0.9rem;
+		color: #333;
+	}
+
+	.entry-highlights {
+		margin: 0.75rem 0 0 1.25rem;
+		color: #333;
+		line-height: 1.5;
+	}
+
+	.entry-highlights li {
+		margin-bottom: 0.35rem;
+		padding-left: 0.25rem;
+	}
+
+	.entry-highlights li::marker {
+		color: var(--color-end-red-gradient);
+	}
+
+	.entry-body {
+		margin-top: 0.75rem;
+	}
+
+	.entry-footer {
+		display: flex;
+		flex-direction: column;
+		gap: 0.5rem;
+		margin-top: 1rem;
+		padding-top: 0.85rem;
+		border-top: 1px solid hsla(0, 0%, 0%, 0.08);
+	}
+
+	.entry-footer :global(.technologies) {
+		justify-content: flex-start;
+		margin: 0;
+	}
+
+	.entry-footer :global(.tech-tag) {
+		background-color: hsl(0, 0%, 91%);
+	}
+
+	.entry .entry-projects {
+		color: #3d3d3d;
+		font-size: 0.95rem;
+	}
+
+	.entry-projects-label {
+		margin-right: 0.35rem;
+		font-weight: 600;
+	}
+
+	.entry-projects a {
+		font-weight: 600;
+	}
+
+	@media (max-width: 600px) {
+		.entry {
+			padding: 1.15rem 1.1rem;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.entry,
+		.entry:hover {
+			transform: none;
+			transition: none;
+		}
+	}
+</style>

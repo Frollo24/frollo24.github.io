@@ -1,0 +1,81 @@
+---
+import SectionsLayout from '@layouts/SectionsLayout.astro';
+import Section from '@components/Section.astro';
+import ArtShowcase from '@components/ArtShowcase.astro';
+import PixelArtGrid from '@components/PixelArtGrid.astro';
+import Gallery from '@components/Gallery.astro';
+import type { GalleryEntry } from '@components/Gallery.astro';
+import PhotoRow from '@components/PhotoRow.astro';
+import { getAssetImage } from '@scripts/images';
+import { profile } from '@scripts/profile';
+import { chessPieces, cityAtNight, dissolveShader, featuredPixelArt, photographs, pickArt, pixelHighlights, stainedGlass } from '@scripts/art';
+
+// The Art page: a sample of each area, with the whole of the pixel art and of the renders on their own pages
+// (/art/pixelart/ and /art/blender/). Photography has no page of its own. The pieces are in src/scripts/art.ts.
+const description = `Art by ${profile.name} (${profile.alias}): pixel art for games, materials rendered in Blender and photography.`;
+
+// The duck is stored at 960 px, 30 px per pixel: 224 px keeps every pixel a square of 7 px
+const duck = getAssetImage(featuredPixelArt.file);
+
+// The renders of the Materials & Renders gallery, each linked to its section of /art/blender/
+const glass = pickArt(stainedGlass, ['RedStainedGlass.png', 'YellowStainedGlass.png', 'TurquoiseStainedGlass.png']);
+const renders: GalleryEntry[] = [
+	...glass.map((render) => ({ ...render, label: `${render.label} stained glass`, href: '/art/blender/#stained-glass' })),
+	{ ...dissolveShader, href: '/art/blender/#dissolve-shader' },
+	{ ...cityAtNight, href: '/art/blender/#city-at-night' },
+	{ ...chessPieces, href: '/art/blender/#chess-pieces' },
+].map(({ file, alt, crop, label, href }) => ({ image: file, alt, crop, title: label, href }));
+---
+
+<SectionsLayout title="Art" description={description}>
+	<Section title="Art" level={1}>
+		<p>
+			Programming is not the only way I create: I also make art. This page gathers the two areas where I am at my best,
+			pixel art and materials rendered in Blender.
+		</p>
+		<ArtShowcase />
+	</Section>
+	<Section title="Pixel Art" id="pixel-art">
+		<p>
+			Most of my pixel art was drawn for a roguelike I started developing but never finished: its enemies, items and interface icons.
+			Alongside them are the sprites of Septembit, a daily pixel art challenge, and a few logos redrawn in pixel art.
+			Every sprite is shown at a whole multiple of its size, so each of its pixels stays a sharp square.
+		</p>
+		<img class="featured-pixel-art" src={duck.src} width="224" height="224" alt={featuredPixelArt.alt} loading="lazy" decoding="async" />
+		<PixelArtGrid items={pixelHighlights} scale={2} />
+		<a class="more-link" href="/art/pixelart/">View more Pixel Art</a>
+	</Section>
+	<Section title="Materials & Renders" id="blender">
+		<p>Materials I build in Blender, such as my own take on Minecraft's stained glass and a dissolve shader, and scenes I light and render with models by other people: a city by a friend and chess pieces by Sebastian Lague.</p>
+		<Gallery items={renders} />
+		<a class="more-link" href="/art/blender/">View more Renders</a>
+	</Section>
+	<Section title="Photography" id="photography">
+		<p>
+			Photography is another way I play with light and colour: I like experimenting with camera settings to capture both nature and people.
+			Each photo opens at full size.
+		</p>
+		<PhotoRow items={photographs} />
+	</Section>
+</SectionsLayout>
+
+<style>
+	.featured-pixel-art {
+		display: block;
+		margin: 1rem auto 0;
+		image-rendering: pixelated;
+	}
+
+	.more-link {
+		display: inline-block;
+		margin-top: 0.5rem;
+	}
+
+	/* Phones: 6 px per pixel */
+	@media (max-width: 600px) {
+		.featured-pixel-art {
+			width: 192px;
+			height: 192px;
+		}
+	}
+</style>

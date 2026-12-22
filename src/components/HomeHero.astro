@@ -1,0 +1,206 @@
+---
+// First screen of the Home: who the author is, what they do, three concrete
+// facts and the main links, so a recruiter gets it at a glance. index.astro can switch back to the old
+// "Welcome to My Portfolio" section with its `showHero` constant.
+import { profile } from '@scripts/profile';
+import { cv } from '@scripts/cv';
+import ExternalLink from '@components/ExternalLink.astro';
+
+interface Props {
+	// Years of experience, e.g. "2.5+ years" (experienceLabel in background.ts, the same figure as Background)
+	experienceFact: string;
+}
+
+const { experienceFact } = Astro.props;
+---
+
+<section class="hero" aria-labelledby="hero-name">
+	<h1 id="hero-name">{profile.name}</h1>
+	<p class="hero-role">Graphics programmer <span aria-hidden="true">·</span> C++, OpenGL and Vulkan</p>
+	<p class="hero-lead">
+		C++ software engineer from Madrid, focused on real-time rendering: my own rendering engines,
+		low-level graphics APIs and simulation software.
+	</p>
+
+	<ul class="hero-actions" aria-label="Main links">
+		<li><a class="hero-button primary" href="/projects/">View projects</a></li>
+		<li><a class="hero-button" href="/background/">Experience &amp; education</a></li>
+		{/* Only when the CV's address is set at build time (src/scripts/cv.ts explains how) */}
+		{cv.forPeople && (
+			<li>
+				<ExternalLink class="hero-button" href={cv.forPeople}>CV (PDF)</ExternalLink>
+			</li>
+		)}
+		<li>
+			<ExternalLink class="hero-button" href={profile.links.github}>GitHub · {profile.alias}</ExternalLink>
+		</li>
+		<li>
+			<ExternalLink class="hero-button" href={profile.links.linkedin}>LinkedIn</ExternalLink>
+		</li>
+	</ul>
+
+	<ul class="hero-facts">
+		<li>
+			<span class="fact-value">{experienceFact}</span>
+			<span class="fact-label">of experience in GPU computing, avionics simulation, neural rendering research and XR</span>
+		</li>
+		<li>
+			<span class="fact-value">Vulkan Safety Critical</span>
+			<span class="fact-label">Upgraded a rendering engine for avionics simulation from OpenGL SC to Vulkan SC</span>
+		</li>
+		<li>
+			<span class="fact-value">Vulkan &amp; OpenGL</span>
+			<span class="fact-label">
+				Own rendering engines: <a href="/projects/magma/">Magma Engine</a> and <a href="/projects/open-graphics/">Open Graphics</a>
+			</span>
+		</li>
+	</ul>
+</section>
+
+<style>
+	/* Same panel as the Section component; the full-height section rules (layout.css, sections.css) set the
+	   height, background and snapping. Its heading and paragraphs have their own styles below */
+	.hero {
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		align-items: center;
+		gap: 1rem;
+		max-width: max(800px, 85%);
+		padding: 2rem;
+		border-radius: 1rem;
+		text-align: center;
+	}
+
+	.hero h1 {
+		margin: 0;
+		color: #222;
+		font-size: clamp(2.25rem, 6vw, 3.75rem);
+		line-height: 1.1;
+	}
+
+	.hero p {
+		line-height: 1.3;
+		text-align: center;
+	}
+
+	.hero .hero-role {
+		color: var(--color-start-red-gradient);
+		font-size: clamp(1.1rem, 2.4vw, 1.5rem);
+		font-weight: 700;
+	}
+
+	.hero .hero-lead {
+		max-width: 60ch;
+		color: #333;
+		font-size: clamp(1rem, 1.6vw, 1.2rem);
+		line-height: 1.5;
+	}
+
+	/* Three facts, as on the Background page */
+	.hero-facts {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+		gap: 1rem;
+		width: 100%;
+		max-width: 900px;
+		margin-top: 0.75rem;
+		list-style: none;
+		text-align: left;
+	}
+
+	.hero-facts li {
+		display: flex;
+		flex-direction: column;
+		gap: 0.25rem;
+		padding: 1rem 1.25rem;
+		background-color: hsla(0, 0%, 99%, 0.75);
+		border-top: 4px solid var(--color-end-red-gradient);
+		border-radius: 6px;
+	}
+
+	.fact-value {
+		color: #222;
+		font-size: 1.4rem;
+		font-weight: 700;
+	}
+
+	.fact-label {
+		color: #4d4d4d;
+		font-size: 0.95rem;
+		line-height: 1.35;
+	}
+
+	.fact-label a {
+		font-weight: 600;
+	}
+
+	/* Right after the introduction, so on a phone they are on the first screen */
+	.hero-actions {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 0.75rem;
+		list-style: none;
+	}
+
+	/* Outlined buttons; the first one (projects) is filled. Colours are set for every link state,
+	   so the global link colours (visited, hover) do not leak in */
+	.hero-button,
+	.hero-button:visited {
+		display: inline-block;
+		padding: 0.65rem 1.25rem;
+		color: var(--color-links);
+		background-color: white;
+		border: 2px solid var(--color-end-red-gradient);
+		border-radius: 999px;
+		font-weight: 700;
+		transition: background-color 0.15s ease-in-out, color 0.15s ease-in-out;
+	}
+
+	.hero-button:hover {
+		color: white;
+		background-color: var(--color-start-red-gradient);
+	}
+
+	.hero-button.primary,
+	.hero-button.primary:visited {
+		color: white;
+		background: linear-gradient(to right, var(--color-start-red-gradient), var(--color-end-red-gradient));
+		/* border-color: transparent; */
+	}
+
+	.hero-button.primary:hover {
+		background: var(--color-start-red-gradient);
+	}
+
+	.hero-button:focus-visible {
+		outline: 3px solid var(--color-start-red-gradient);
+		outline-offset: 3px;
+	}
+
+	@media (max-width: 600px) {
+		.hero {
+			padding: 1.5rem 0.75rem;
+		}
+
+		/* One button per row, all the same width */
+		.hero-actions {
+			flex-direction: column;
+			width: 100%;
+			max-width: 20rem;
+		}
+
+		.hero-button {
+			display: block;
+		}
+
+		.hero-facts li {
+			padding: 0.75rem 1rem;
+		}
+
+		.fact-value {
+			font-size: 1.2rem;
+		}
+	}
+</style>

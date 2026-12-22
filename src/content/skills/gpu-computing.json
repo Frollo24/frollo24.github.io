@@ -1,0 +1,70 @@
+[
+	{
+		"name" : "CUDA",
+		"image" : "cuda.png",
+		"level" : 4,
+		"project" : "Neural rendering research (Rey Juan Carlos University)",
+		"comment" : "GPU workloads and parallel computing for neural rendering research and my Master's Thesis, also on multi-GPU clusters, and an AI radio-frequency detection pipeline on NVIDIA Jetson at Adevex Soluciones."
+	},
+	{
+		"name" : "TensorRT",
+		"image" : "tensorrt.png",
+		"level" : 4,
+		"project" : "Work at Adevex Soluciones",
+		"comment" : "Neural-network inference of an AI radio-frequency detection pipeline that I ported to C++ and CUDA on an NVIDIA Jetson Orin Nano: 4.61 ms average end-to-end latency, with less than 1 GB of typical VRAM usage."
+	},
+	{
+		"name" : "OpenCV",
+		"image" : "opencv.png",
+		"level" : 2,
+		"project" : "Work at Adevex Soluciones",
+		"comment" : "Image processing in the AI radio-frequency detection pipeline that I ported from Python to C++ and CUDA on an NVIDIA Jetson."
+	},
+	{
+		"name" : "cuFFT",
+		"image" : "cufft.png",
+		"level" : 4,
+		"project" : "Work at Adevex Soluciones",
+		"comment" : "GPU FFT processing of IQ data received over the network in the AI radio-frequency detection pipeline on NVIDIA Jetson, with FFTW as the CPU alternative."
+	},
+	{
+		"name" : "FFTW",
+		"aliases" : ["FFTW3"],
+		"image" : "fftw.png",
+		"level" : 3,
+		"project" : "Work at Adevex Soluciones",
+		"comment" : "CPU path for the FFT processing of IQ data received over the network, used when CUDA is unavailable instead of cuFFT, or when it is explicitly requested."
+	},
+	{
+		"name" : "PyTorch",
+		"image" : "pytorch.png",
+		"level" : 3,
+		"project" : "Master's Thesis",
+		"comment" : "Neural rendering pipelines, built as a research assistant and for my Master's Thesis on predicting the global illumination of a scene."
+	},
+	{
+		"name" : "Mitsuba 3",
+		"id" : "mitsuba3",
+		"image" : "mitsuba.png",
+		"aliases" : ["Mitsuba"],
+		"level" : 3,
+		"project" : "Mitsuba Module",
+		"comment" : "Path tracer I used for rendering experiments and to render the training data of my Master's Thesis."
+	},
+	{
+		"name" : "SLURM",
+		"aliases" : ["Simple Linux Utility for Resource Management"],
+		"image" : "slurm.png",
+		"level" : 3,
+		"project" : "Neural rendering research (Rey Juan Carlos University)",
+		"comment" : "Job scheduler I used to deploy GPU workloads on multi-GPU clusters."
+	},
+	{
+		"name" : "Nsight Compute",
+		"id" : "nsight-compute",
+		"image" : "nsight-compute.png",
+		"level" : 2,
+		"project" : "Profiling CUDA kernels",
+		"comment" : "NVIDIA's kernel profiler, for analysing the performance of my CUDA kernels."
+	}
+]

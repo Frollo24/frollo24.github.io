@@ -1,0 +1,18 @@
+---
+// Link to another site. It opens in a new tab and says so (A15 of the evaluation): a ↗ after the text for
+// everyone, and "(opens in a new tab)" for screen readers. Internal links never open a new tab.
+interface Props {
+	href: string;
+	class?: string;
+	// Extra words for screen readers only, when the visible text is not enough, e.g. "of Magma Engine"
+	context?: string;
+	// Hide the ↗, e.g. when the link is an image whose caption carries it
+	hideArrow?: boolean;
+	[attribute: string]: unknown;
+}
+
+// `rest` carries the parent's scoped-style attribute, so a class passed in still gets the parent's styles
+const { href, class: className, context, hideArrow = false, ...rest } = Astro.props;
+---
+
+<a href={href} class={className} target="_blank" {...rest}><slot /><span class="sr-only">{context && ` ${context}`} (opens in a new tab)</span>{!hideArrow && (<> <span aria-hidden="true">↗</span></>)}</a>

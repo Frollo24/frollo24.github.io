@@ -1,0 +1,186 @@
+---
+import { getCollection } from 'astro:content';
+import { sortProjectsByPriority } from '@scripts/utils';
+import { profile } from '@scripts/profile';
+import { pageUrl, projectListSchema } from '@scripts/structured-data';
+
+import Layout from '@layouts/Layout.astro';
+import ProjectCard from '@components/ProjectCard.astro';
+
+const sortedProjectsComputerGraphics = (await sortProjectsByPriority('projectsComputerGraphics')).filter(project => project.data.status !== 'archived');
+const sortedProjectVideogames = (await sortProjectsByPriority('projectsVideogames')).filter(project => project.data.status !== 'archived');
+const otherProjects = (await sortProjectsByPriority('projectsOther')).filter(project => project.data.status !== 'archived');
+
+// The reuse note only appears once some project states the license of its code (license field)
+const hasLicensedProjects = (await getCollection('projects')).some(project => project.data.license && project.data.status !== 'hidden');
+
+const description = `Projects by ${profile.name}: rendering engines in Vulkan and OpenGL, graphics experiments, games made in teams, a Linux compositor and XR prototypes.`;
+
+// Structured data: the projects shown on this page, in order (the first three of each category, then the others)
+const structuredData = [projectListSchema(Astro.site ?? Astro.url, pageUrl(Astro), 'Projects', [
+	...sortedProjectsComputerGraphics.slice(0, 3),
+	...sortedProjectVideogames.slice(0, 3),
+	...otherProjects,
+])];
+---
+
+<Layout title="Projects" description={description} structuredData={structuredData}>
+	<main id="main-content" tabindex="-1">
+		<div class="header">
+			<h1>Projects</h1>
+			<p>
+				Here are some of the projects I have worked on, grouped by my two main areas of interest: computer graphics and videogames.
+				Each one highlights different skills and technologies from my studies, game jams and personal work, and its page explains in detail what I did.
+				I keep adding new projects as I finish them, so this page will keep growing over time.
+			</p>
+			{hasLicensedProjects && (
+				<p>
+					Projects whose page shows a license are open source: you are welcome to clone, use or modify their code under that license,
+					which asks you to keep the authors' copyright notice.
+				</p>
+			)}
+			<p>
+				For a summary of my professional experience and academic background, please refer to the following page.
+				<br />
+				<a href="/background/">View Experience & Education</a>
+			</p>
+			<p>
+				For a more detailed overview of my projects, including those that don't fit neatly into the categories of computer graphics or videogames,
+				please visit the <a href="/projects/all/">All Projects</a> page.
+			</p>
+		</div>
+		<div class="category">
+			<h2>Computer Graphics</h2>
+			<p>
+				Computer graphics is my main area of interest, particularly in the context of real-time rendering and low-level graphics programming.
+				The projects in this section focus on exploring how modern graphics pipelines work, from rendering techniques to shader development.
+			</p>
+			<p>
+				They include both real-time rendering systems and offline approaches, with an emphasis on implementing core techniques such as lighting models, shading, and pipeline structure.
+				In several cases, this involves working close to the GPU, handling resource management, and understanding performance trade-offs.
+			</p>
+			<p>
+				Each project focuses on a specific set of techniques or problems, which its page explains together with the technologies used and the challenges I faced.
+				If you have any questions or would like to collaborate, you can <a href="/contact/">reach out to me directly</a>:
+				I'm always happy to talk about the techniques and tools behind these projects.
+			</p>
+			<div class="projects-grid">
+				{sortedProjectsComputerGraphics.map((project) => (
+					<ProjectCard project={project} showYear={true} headingLevel={3} />
+				)).slice(0, 3) /* Show only the top 3 projects based on priority */ }
+			</div>
+			<a href="/projects/computergraphics/">View all Computer Graphics Projects</a>
+		</div>
+		<div class="category">
+			<h2>Videogames</h2>
+			<p>
+				Videogames have been a long-standing interest of mine, both as a player and as a developer.
+				The projects in this section come from my studies, game jams and personal work, and explore different aspects of game development, with a primary focus on programming.
+				Most of this work involves using game engines such as Unity, Unreal Engine, and GameMaker, implementing gameplay systems and supporting features while maintaining a focus on code structure and clarity.
+			</p>
+			<p>
+				When working in team environments, I have primarily taken on a programming role.
+				As a result, the projects presented here are generally centered on technical implementation rather than design or art production.
+				Each project page explains the technologies used and the challenges involved, and you can always <a href="/contact/">reach out to me</a> to learn more.
+			</p>
+			<div class="projects-grid">
+				{sortedProjectVideogames.map((project) => (
+					<ProjectCard project={project} showYear={true} headingLevel={3} />
+				)).slice(0, 3) /* Show only the top 3 projects based on priority */ }
+			</div>
+			<a href="/projects/videogames/">View all Videogames Projects</a>
+		</div>
+		<div class="other-projects">
+			<h2>Other Projects</h2>
+			<p>
+				Projects that don't fit into computer graphics or videogames, such as systems programming and extended reality (XR) prototypes, are collected here.
+				Like the rest of the portfolio, this section will grow as I add new projects.
+			</p>
+			{otherProjects.length > 0 && (
+				<div class="projects-grid">
+					{otherProjects.map((project) => (
+						<ProjectCard project={project} showYear={true} headingLevel={3} />
+					))}
+				</div>
+			)}
+			<a href="/projects/all/">View all Projects</a>
+		</div>
+	</main>
+</Layout>
+
+<style>
+	.header, .category, .other-projects {
+		margin: auto;
+		margin-bottom: 2rem;
+		max-width: max(400px, 90%);
+		background-color: hsla(0, 0%, 80%, 0.7); /* Semi-transparent background */
+		backdrop-filter: blur(3px);
+		border-radius: 8px;
+	}
+
+	.header h1, .category h2, .other-projects h2 {
+		padding-top: 0.5rem;
+		margin-bottom: 1rem;
+		font-size: 3rem;
+	}
+
+	@media (max-width: 600px) {
+		.header, .category, .other-projects {
+			max-width: 95%;
+		}
+	}
+
+	.header p:last-child {
+		padding-bottom: 1rem;
+	}
+
+	p {
+		margin: auto;
+		margin-bottom: 1.5rem;
+		line-height: 1.3;
+		width: 60%;
+		font-size: 1.25rem;
+		text-align: justify;
+		text-align-last: center;
+	}
+
+	@media (max-width: 600px) {
+		p {
+			width: 85%;
+			font-size: 1rem;
+			text-align: justify;
+			text-align-last: center;
+		}
+
+		p + p {
+			padding-top: 12px;
+		}
+	}
+
+	p:nth-child(1) {
+		padding-top: max(8px, 1.5rem);
+	}
+
+	.category > a, .other-projects > a {
+		display: inline-block;
+		margin: 1rem;
+		text-decoration: none;
+	}
+
+	/* The cards have a fixed size: they wrap onto as many rows as needed, centred */
+	.projects-grid {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 2rem;
+		margin-top: 1.5rem;
+		padding: 0 1rem;
+	}
+
+	/* Phones: the panel is already narrow, give its full width to the 320px cards */
+	@media (max-width: 600px) {
+		.projects-grid {
+			padding: 0;
+		}
+	}
+</style>

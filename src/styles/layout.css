@@ -1,0 +1,51 @@
+/*
+ * Text of the full-height sections on Home, About, Contact and the 404 page (SectionsLayout + Section).
+ * The selectors only reach those sections and their own heading and paragraphs, so the cards, timelines
+ * and other content placed inside a section, or used on other pages, keep their own styles (N8).
+ */
+.main-wrapper > section {
+	padding: 1.5rem;
+}
+
+.section-wrapper > :is(h1, h2) {
+	margin-bottom: 1rem;
+	font-size: 60px;
+}
+
+.section-wrapper > p {
+	margin: auto;
+	padding-top: max(8px, 1.5rem);
+	width: 60%;
+
+	line-height: 1.3;
+	font-size: 1.25rem;
+	text-align: justify;
+	text-align-last: center;
+}
+
+@media (max-width: 1100px) {
+	.section-wrapper > :is(h1, h2) {
+		font-size: max(1rem, 36px);
+	}
+
+	.section-wrapper > p {
+		font-size: 1rem;
+	}
+}
+
+@media (max-width: 700px) {
+	.main-wrapper > section {
+		margin-top: 120px;
+	}
+
+	.section-wrapper > p {
+		width: 85%;
+		font-size: 1rem;
+		text-align: justify;
+		text-align-last: center;
+	}
+
+	.section-wrapper > p + p {
+		padding-top: 12px;
+	}
+}

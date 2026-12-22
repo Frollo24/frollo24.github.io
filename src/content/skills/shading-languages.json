@@ -1,0 +1,38 @@
+[
+	{
+		"name" : "GLSL",
+		"image" : "glsl.png",
+		"level" : 5,
+		"project": "Luminx, Magma Engine and Open Graphics",
+		"comment" : "Every shader of my engines: Blinn-Phong, deferred shading and shadows in Luminx, PBR, IBL and SSAO in Magma (compiled to SPIR-V for Vulkan), and a library of BRDFs in Open Graphics."
+	},
+	{
+		"name" : "ShaderLab",
+		"image" : "shaderlab.png",
+		"level" : 4,
+		"project" : "Unity shaders",
+		"comment" : "Grass shaders with geometry and tessellation stages (reused in Guerrilla GameDev) and a grass shader ported to URP in Blood Arrows."
+	},
+	{
+		"name" : "HLSL",
+		"image" : "hlsl.png",
+		"level" : 3,
+		"project" : "Unity Grass Shader",
+		"comment" : "The code inside my Unity shaders: the geometry and tessellation stages of the grass, and the compute shaders that generate it on the GPU."
+	},
+	{
+		"name" : "FSL",
+		"aliases" : ["The Forge Shading Language"],
+		"image" : "fsl.png",
+		"level" : 2,
+		"project" : "PBR Upgrade in The Forge",
+		"comment" : "The Forge's shading language, which turns one source into the shaders of each graphics API: I wrote in it the cloth, refractive gems and HDR bloom of my PBR work for The Forge."
+	},
+	{
+		"name" : "Slang",
+		"image" : "slang.png",
+		"level" : 1,
+		"noProject" : "researching it",
+		"comment" : "A shading language I'm learning, as it compiles one source to SPIR-V, HLSL and GLSL."
+	}
+]
